@@ -218,3 +218,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Archivos de PHP y Credenciales ---
+vendor/
+composer.phar
+.env
+*.env
+web-php/config/env.php
+config/env.php
