@@ -226,3 +226,6 @@ composer.phar
 *.env
 web-php/config/env.php
 config/env.php
+
+node_modules/
+.env
