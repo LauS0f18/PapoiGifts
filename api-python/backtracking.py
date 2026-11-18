@@ -1,1 +1,0 @@
-# Algoritmo de Sorteo y regla k

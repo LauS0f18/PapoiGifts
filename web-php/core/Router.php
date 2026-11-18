@@ -1,0 +1,1 @@
+// Relaciona cada URL con su controlador y método.

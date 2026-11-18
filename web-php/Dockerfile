@@ -1,3 +1,5 @@
+# Version minima 
+# Imagen de PHP 8.3 con Apache y pdo_pgsql para desplegar en Render(servidor) .
 FROM php:8.3-apache
 RUN apt-get update && apt-get install -y libpq-dev \
     && docker-php-ext-install pdo_pgsql \

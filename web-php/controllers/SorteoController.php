@@ -1,0 +1,1 @@
+// Ejecuta el sorteo y guarda los resultados.

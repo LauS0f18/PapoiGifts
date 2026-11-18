@@ -1,0 +1,1 @@
+// Clase base de los modelos con la conexión PDO.

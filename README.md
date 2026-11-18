@@ -14,12 +14,11 @@ Plataforma web para gestionar y sortear intercambios de regalos. El organizador 
 
 ## Tecnologías
 
-* **Aplicación web:** PHP 8.x con POO y patrón arquitectónico MVC
-* **Microservicio de sorteo:** Python (FastAPI)
-* **Base de datos:** Supabase (PostgreSQL)
+* **Aplicación web y lógica de negocio:** PHP 8.3 con POO y patrón arquitectónico MVC
+* **Base de datos y almacenamiento:** Supabase (PostgreSQL + Supabase Storage)
 * **Interfaz:** HTML5, CSS3, Bootstrap 5 y JavaScript (ES6+)
 * **Notificaciones:** Brevo (API / SMTP)
-* **Despliegue:** Render (Docker)
+* **Despliegue:** Render (Docker con Apache)
 
 ---
 
@@ -27,28 +26,26 @@ Plataforma web para gestionar y sortear intercambios de regalos. El organizador 
 
 | Carpeta o archivo | Descripción |
 | :--- | :--- |
-| `docs/` | Diagramas (Chen, E-R, UML, navegación) y entregas en PDF. |
-| `database/schema.sql` | Esquema de la base de datos (6 tablas) para PostgreSQL. |
-| `api-python/` | Microservicio REST que calcula el sorteo y valida la regla $K$. No accede a la BD. |
-| `api-python/app.py` | Endpoints de la API (`/sortear` y `/validar-k`). |
-| `api-python/backtracking.py` | Algoritmo de sorteo con *backtracking* y regla $K$. |
-| `api-python/validacion.py` | Verifica si la combinación de asistentes ($N$) y $K$ es matemáticamente viable. |
-| `api-python/tests/` | Pruebas unitarias del algoritmo. |
-| `api-python/requirements.txt` | Dependencias de Python para ejecutar la API en producción. |
-| `api-python/requirements-dev.txt` | Dependencias extra para pruebas locales. |
-| `web-php/` | Aplicación web principal. |
-| `web-php/core/` | Núcleo del MVC: enrutador, controlador base y manejo de sesión. |
-| `web-php/config/` | Configuración y conexión a la base de datos (patrón Singleton con PDO). |
-| `web-php/controllers/` | Controladores: reciben las peticiones y coordinan la respuesta. |
-| `web-php/models/` | Modelos: consultas SQL hacia las tablas de Supabase. |
-| `web-php/views/` | Vistas HTML (login, panel, vista pública de confirmación y plantillas de correo). |
-| `web-php/services/` | Servicios externos: cliente cURL de la API de Python, correos y patrón Factory. |
-| `web-php/public/` | Única carpeta accesible desde el navegador (`index.php`, CSS, JS e imágenes). |
-| `web-php/public/index.php` | *Front Controller*: punto de entrada de todas las rutas. |
-| `web-php/composer.json` | Dependencias y autoload de PHP. |
-| `Dockerfile` *(en `web-php/` y `api-python/`)* | Configuración para construir y desplegar cada servicio en Render. |
+| `database/schema.sql` | Esquema relacional de la base de datos (6 tablas) para PostgreSQL. |
+| `web-php/` | Aplicación web principal en PHP 8.3. |
+| `web-php/config/` | Configuración general y conexión a Supabase (`Conexion.php` con patrón Singleton y PDO). |
+| `web-php/core/` | Núcleo del MVC: enrutador (`Router`), peticiones (`Request`), sesiones (`Session`), validaciones (`Validator`) y controlador base (`Controller`). |
+| `web-php/routes/` | Definición modular de rutas (`auth.php`, `grupos.php`, `participantes.php`, `intercambios.php`, `publico.php`, `api.php`). |
+| `web-php/controllers/` | Controladores que reciben las peticiones y coordinan las respuestas (`Auth`, `Grupo`, `Participante`, `Intercambio`, `Sorteo`, `Historial`, `Publico`). |
+| `web-php/models/` | Modelos con consultas SQL hacia Supabase (`Usuario`, `Grupo`, `Participantes`, `Intercambio`, `Asistencia`, `Historial` y clase base `Modelo`). |
+| `web-php/services/` | Lógica de negocio e integraciones: algoritmo de sorteo (`AlgoritmoSorteo.php`), validación de regla $K$ (`ValidadorK.php`), envío de correos (`MailService.php`) y almacenamiento de imágenes (`StorageService.php`). |
+| `web-php/public/` | Única carpeta accesible desde el navegador (`index.php` como *Front Controller* y `.htaccess`). |
+| `web-php/composer.json` | Dependencias y autoloading de clases de PHP. |
+| `web-php/Dockerfile` | Configuración de contenedor Docker (PHP 8.3 + Apache + `pdo_pgsql`) para despliegue en Render. |
 | `.env.example` | Plantilla de variables de entorno. Copiar como `.env` y llenar con valores reales. |
-| `.gitignore` | Archivos excluidos del repositorio (credenciales, `vendor/`, `__pycache__/`). |
+| `.gitignore` | Archivos excluidos del repositorio (credenciales, `vendor/`, archivos temporales). |
+| `web-php/views/` | Vistas (la V del MVC): páginas en `.php` con HTML y un poco de PHP. Solo muestran datos, no consultan la base de datos. |
+| `web-php/views/layouts/` | Partes compartidas: `header.php`, `navbar.php` y `footer.php`. |
+| `web-php/views/auth/` | Pantallas de login, registro y recuperación de contraseña. |
+| `web-php/views/dashboard/` | Panel del organizador: grupos, participantes, sorteo, intercambio activo e historial. |
+| `web-php/views/publico/` | Página pública de confirmación de participación por token. |
+| `web-php/services/plantillas/` | Plantillas HTML de los correos por temática (patrón Factory). |
+| `web-php/public/css/`, `js/`, `img/` | Estilos, scripts e imágenes accesibles desde el navegador. |
 
 ---
 

@@ -1,0 +1,1 @@
+// Conexión a PostgreSQL con PDO (patrón Singleton).

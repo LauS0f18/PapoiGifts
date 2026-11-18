@@ -1,0 +1,1 @@
+// Crea la plantilla correcta según la temática (patrón Factory).

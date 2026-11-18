@@ -1,0 +1,1 @@
+// Manejo de sesión, autenticación y token CSRF.

@@ -1,0 +1,1 @@
+// Servicios JSON (validar-k y sortear).

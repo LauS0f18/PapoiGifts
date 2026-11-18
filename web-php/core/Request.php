@@ -1,0 +1,1 @@
+// Lee y limpia los datos de la petición (GET, POST y JSON).

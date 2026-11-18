@@ -1,0 +1,1 @@
+// Confirmación de participación por token, sin login.

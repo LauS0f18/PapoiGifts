@@ -1,0 +1,1 @@
+// Consultas de asignaciones y conteo de repeticiones para la regla K.

@@ -1,0 +1,1 @@
+// Sorteo con backtracking y regla K.

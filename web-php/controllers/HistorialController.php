@@ -1,0 +1,1 @@
+// Consulta de ediciones anteriores con candado de resultados.
