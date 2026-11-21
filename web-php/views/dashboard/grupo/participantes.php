@@ -33,7 +33,7 @@
           <td><?= $e($p['nombre']) ?></td>
           <td><?= $e($p['correo']) ?></td>
           <td>
-            <span class="badge badge-sm <?= $conf ? 'badge-activo' : 'badge-no-activo' ?>">
+            <span class="badge badge-sm <?= $conf ? 'badge-activo' : 'badge-no-activo' ?>"><?= $conf ? 'Confirmado' : 'Pendiente' ?></span>
           </td>
           <td>
             <div class="row-actions">

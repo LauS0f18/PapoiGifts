@@ -34,7 +34,7 @@ require __DIR__ . '/../layouts/logo.php';
 
         <form action="/confirmar/<?= htmlspecialchars($token ?? '') ?>" method="POST">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token ?? '') ?>">
-            <button type="submit" class="btn-publico">Confirmar participación</button>
+            <button type="submit" class="btn-primary btn-block">Confirmar participación</button>
         </form>
 
         <p class="publico-nota">No necesitas iniciar sesión para confirmar</p>

@@ -169,7 +169,8 @@ body {
 
 .btn-primary {
   background: var(--botones);
-  color: var(--caja-de-texto);
+  color: var(--blanco);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 .btn-secondary {
@@ -205,20 +206,33 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 110px;
-  height: 26px;
-  padding: 0 20px;
+  width: 110px;
+  height: 22px;
+  padding: 0 10px;
+  font-size: 13px;
   border-radius: 20px;
-  font-family: "Inter", sans-serif;
-  font-size: 14px;
   font-weight: 600;
-  color: var(--titulos); /* el blanco no pasa el contraste sobre estos fondos */
+  color: var(--blanco);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
-.badge-lg { min-width: 120px; height: 36px; font-size: 15px; }
-.badge-sm { min-width: 0; height: 22px; padding: 0 10px; font-size: 13px; }
-.badge-activo    { background: var(--activo); }
-.badge-no-activo { background: var(--no-activo); }
+.badge-lg {
+  min-width: 120px;
+  height: 36px;
+  font-size: 15px;
+}
+.badge-sm {
+  min-width: 0;
+  height: 22px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.badge-activo {
+  background: var(--activo);
+}
+.badge-no-activo {
+  background: var(--no-activo);
+}
 
 /* ---------- Pestañas con línea inferior ---------- */
 .tabs {
@@ -312,8 +326,14 @@ body {
   line-height: 1.4;
 }
 
-.alert-error   { background: var(--error-fondo); border-color: var(--error-borde); }
-.alert-success { background: var(--exito-fondo); border-color: var(--exito-borde); }
+.alert-error {
+  background: var(--error-fondo);
+  border-color: var(--error-borde);
+}
+.alert-success {
+  background: var(--exito-fondo);
+  border-color: var(--exito-borde);
+}
 
 /* ---------- Modal (se abre agregando .is-open al fondo) ---------- */
 .modal-backdrop {
@@ -328,7 +348,9 @@ body {
   z-index: 1000;
 }
 
-.modal-backdrop.is-open { display: flex; }
+.modal-backdrop.is-open {
+  display: flex;
+}
 
 .modal-card {
   width: 100%;
@@ -341,7 +363,9 @@ body {
   padding: 24px 28px;
 }
 
-.modal-card-sm { max-width: 520px; }
+.modal-card-sm {
+  max-width: 520px;
+}
 
 .modal-header {
   display: flex;
@@ -400,23 +424,48 @@ body {
 }
 
 @media (max-width: 640px) {
-  .modal-card { padding: 20px 16px; }
+  .modal-card {
+    padding: 20px 16px;
+  }
   .modal-actions .btn-cancel,
-  .modal-actions .btn-primary { width: 100%; }
+  .modal-actions .btn-primary {
+    width: 100%;
+  }
 }
 
 /* En celular las pestañas se desplazan en horizontal en lugar de partirse en dos líneas */
 @media (max-width: 600px) {
-  .tabs { flex-wrap: nowrap; gap: 20px; overflow-x: auto; }
-  .tab { flex-shrink: 0; white-space: nowrap; }
+  .tabs {
+    flex-wrap: nowrap;
+    gap: 20px;
+    overflow-x: auto;
+  }
+  .tab {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
 }
 
 /* ---------- Responsive de la navegación ---------- */
 @media (max-width: 700px) {
-  .main-header { height: 70px; }
-  .brand-logo { margin-left: 16px; }
-  .brand-logo img { height: 48px; }
-  .main-nav { margin-right: 16px; gap: 16px; font-size: 18px; }
-  .user-name { display: none; }
-  .logo-img { height: 70px; }
+  .main-header {
+    height: 70px;
+  }
+  .brand-logo {
+    margin-left: 16px;
+  }
+  .brand-logo img {
+    height: 48px;
+  }
+  .main-nav {
+    margin-right: 16px;
+    gap: 16px;
+    font-size: 18px;
+  }
+  .user-name {
+    display: none;
+  }
+  .logo-img {
+    height: 70px;
+  }
 }

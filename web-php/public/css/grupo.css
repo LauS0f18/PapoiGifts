@@ -138,9 +138,11 @@
 
 .sorteo-layout {
   display: grid;
-  grid-template-columns: minmax(280px, 420px) minmax(320px, 1fr);
+  grid-template-columns: minmax(280px, 420px) minmax(320px, 540px);
   gap: 48px;
   align-items: start;
+  max-width: 1010px;
+  margin: 0 auto;
 }
 
 .sorteo-col-left,
@@ -244,7 +246,7 @@
 }
 
 .sorteo-col-right .field-control {
-  max-width: 460px;
+  max-width: 540px;
 }
 
 .field-textarea {
@@ -298,7 +300,7 @@
 
 .upload-dropzone {
   width: 100%;
-  max-width: 460px;
+  max-width: 540px;
   min-height: 95px;
   padding: 14px;
   background: rgba(221, 201, 188, 0.5);
@@ -627,7 +629,11 @@ details[open] .historial-chevron { transform: rotate(180deg); }
   cursor: pointer;
 }
 
-
+.checklist-row input[type="checkbox"] {
+  accent-color: var(--botones);
+  width: 20px;
+  height: 20px;
+}
 
 @media (max-width: 640px) {
   .historial-card-top,

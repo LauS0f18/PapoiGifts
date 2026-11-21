@@ -27,7 +27,7 @@ require __DIR__ . '/../layouts/logo.php';
             </div>
         <?php endif; ?>
 
-        <div class="btn-publico btn-publico-hecho" role="status"><i class="bi bi-check-lg"></i> Participación confirmada</div>
+        <div class="btn-primary btn-block btn-hecho" role="status"><i class="bi bi-check-lg"></i> Participación confirmada</div>
     </section>
 </main>
 
