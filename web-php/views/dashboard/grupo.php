@@ -1,0 +1,69 @@
+<?php
+// Administrar grupo (GET /grupos/{id}).
+// Cada pestaña es un parcial en views/dashboard/grupo/ (un archivo por módulo).
+// Variables que recibe del controlador:
+//   $grupo (array): id_grupo, nombre_grupo, tematica|null, estado ('en_curso'|'sin_sorteo')
+//   $participantes (array): id_participante, nombre, correo, estado ('confirmado'|'pendiente')
+//   $csrf_token (string)
+$titulo       = ($grupo['nombre_grupo'] ?? 'Grupo') . ' - PapoiGift';
+$paginaActiva = 'grupos';
+$estilos      = ['/css/grupo.css'];
+$scripts      = ['/js/grupo.js', '/js/sorteo_activo.js'];
+$e = fn($v) => htmlspecialchars((string)($v ?? ''));
+
+$activo = ($grupo['estado'] ?? '') === 'en_curso';
+$total  = count($participantes ?? []);
+
+require __DIR__ . '/../layouts/header.php';
+require __DIR__ . '/../layouts/navbar.php';
+?>
+
+<div class="group-page">
+
+  <section class="group-header">
+    <div class="group-header-top">
+      <div class="group-title-block">
+        <h1 class="group-title"><?= $e($grupo['nombre_grupo'] ?? '') ?></h1>
+        <p class="group-meta"><?= $total ?>/50 participantes · <?= $e($grupo['tematica'] ?? 'Sin temática') ?></p>
+      </div>
+      <span class="badge <?= $activo ? 'badge-activo' : 'badge-no-activo' ?>"><?= $activo ? 'Activo' : 'No activo' ?></span>
+    </div>
+
+    <!-- Pestañas: data-panel apunta al id del panel que muestran -->
+    <nav class="tabs" role="tablist" aria-label="Secciones del grupo">
+      <button type="button" class="tab active" role="tab" aria-selected="true" data-panel="panel-participantes"><i class="bi bi-people"></i> Participantes</button>
+
+      <?php if ($activo): ?>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-panel="panel-sorteo-activo"><i class="bi bi-gift-fill"></i> Sorteo activo</button>
+      <?php else: ?>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-panel="panel-sorteo-nuevo"><i class="bi bi-gift"></i> Nuevo sorteo</button>
+      <?php endif; ?>
+
+      <button type="button" class="tab" role="tab" aria-selected="false" data-panel="panel-historial"><i class="bi bi-arrow-clockwise"></i> Historial</button>
+    </nav>
+  </section>
+
+  <section class="group-panel">
+
+    <div class="tab-panel" id="panel-participantes" role="tabpanel">
+      <?php require __DIR__ . '/grupo/participantes.php'; ?>
+    </div>
+
+    <?php if ($activo): ?>
+      <div class="tab-panel" id="panel-sorteo-activo" role="tabpanel" hidden>
+        <?php require __DIR__ . '/grupo/sorteo_activo.php'; ?>
+      </div>
+    <?php else: ?>
+      <div class="tab-panel" id="panel-sorteo-nuevo" role="tabpanel" hidden>
+        <?php require __DIR__ . '/grupo/sorteo_nuevo.php'; ?>
+      </div>
+    <?php endif; ?>
+
+    <div class="tab-panel" id="panel-historial" role="tabpanel" hidden>
+      <?php require __DIR__ . '/grupo/historial.php'; ?>
+    </div>
+
+  </section>
+</div>
+
+<?php require __DIR__ . '/../layouts/footer.php'; ?>
