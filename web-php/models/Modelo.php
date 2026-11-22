@@ -1,1 +1,10 @@
-// Clase base de los modelos con la conexión PDO.
+<?php
+abstract class Modelo
+{
+    protected PDO $db;
+
+    public function __construct()
+    {
+        $this->db = Conexion::obtener();
+    }
+}
