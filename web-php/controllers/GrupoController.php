@@ -9,7 +9,7 @@ class GrupoController extends Controller
     // Pasa a la vista: $nombre_usuario (string) y $grupos (array).
     // Cada grupo: id_grupo, nombre_grupo, tematica|null, fecha_texto|null,
     //             estado ('en_curso'|'sin_sorteo'), num_participantes.
-    public function index(): void
+public function index(): void
     {
         $_SESSION['id_usuario'] = 1;
         $_SESSION['nombre'] = 'Ana';
@@ -28,7 +28,6 @@ class GrupoController extends Controller
         ));
 
     }
-
      // GET /grupos/{id}
     public function ver(string $id): void
     {
@@ -40,9 +39,7 @@ class GrupoController extends Controller
             exit('Grupo no encontrado');
         }
 
-        $participantes = method_exists($modelo, 'participantes')
-            ? call_user_func([$modelo, 'participantes'], (int)$id)
-            : [];
+        $participantes = $modelo->participantes((int)$id);
         $csrf_token    = Session::tokenCsrf();
 
         // TODO (módulo Sorteo): llenar con datos reales
