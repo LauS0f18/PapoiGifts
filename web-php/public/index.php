@@ -2,6 +2,7 @@
 // Front Controller: punto de entrada de la aplicación.
 
 define('BASE_PATH', dirname(__DIR__));
+require BASE_PATH . '/config/config.php';
 
 // Autoload simple (sin Composer): busca la clase por nombre de archivo en estas carpetas.
 spl_autoload_register(function (string $clase): void {

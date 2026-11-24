@@ -14,39 +14,166 @@ class GrupoController extends Controller
         $_SESSION['id_usuario'] = 1;
         $_SESSION['nombre'] = 'Ana';
         $this->requerirLogin();
-
-        $nombre_usuario = $_SESSION['nombre'] ?? 'Ana';
-
-        // DATOS DE PRUEBA: reemplazar por Grupo::delUsuario($_SESSION['id_usuario'])
-        $grupos = [
-            [
-                'id_grupo' => 1,
-                'nombre_grupo' => 'Navidad Familia',
-                'tematica' => 'Navidad',
-                'fecha_texto' => '24 de diciembre de 2026',
-                'estado' => 'en_curso',
-                'num_participantes' => 12
-            ],
-            [
-                'id_grupo' => 2,
-                'nombre_grupo' => 'Oficina',
-                'tematica' => null,
-                'fecha_texto' => null,
-                'estado' => 'sin_sorteo',
-                'num_participantes' => 5
-            ],
-            [
-                'id_grupo' => 3,
-                'nombre_grupo' => 'Amigos de la prepa',
-                'tematica' => 'Halloween',
-                'fecha_texto' => '31 de octubre de 2026',
-                'estado' => 'en_curso',
-                'num_participantes' => 8
-            ],
-        ];
-
-        $csrf_token = Session::tokenCsrf();
-
-        $this->vista('dashboard/grupos', compact('nombre_usuario', 'grupos', 'csrf_token'));
+        $this->mostrarIndex();
     }
+
+    private function mostrarIndex(?string $error_grupo = null, string $nombre_grupo_old = ''): void
+    {
+        $nombre_usuario = $_SESSION['nombre'] ?? '';
+        $grupos         = (new Grupo())->delUsuario((int)$_SESSION['id_usuario']);
+        $csrf_token     = Session::tokenCsrf();
+
+        $this->vista('dashboard/grupos', compact(
+            'nombre_usuario', 'grupos', 'csrf_token', 'error_grupo', 'nombre_grupo_old'
+        ));
+
+    }
+
+     // GET /grupos/{id}
+    public function ver(string $id): void
+    {
+        $this->requerirLogin();
+        $modelo = new Grupo();
+        $grupo  = $modelo->buscar((int)$id, (int)$_SESSION['id_usuario']);
+        if (!$grupo) {
+            http_response_code(404);
+            exit('Grupo no encontrado');
+        }
+
+        $participantes = method_exists($modelo, 'participantes')
+            ? call_user_func([$modelo, 'participantes'], (int)$id)
+            : [];
+        $csrf_token    = Session::tokenCsrf();
+
+        // TODO (módulo Sorteo): llenar con datos reales
+        $intercambio = ['fecha_texto' => '', 'hora_texto' => '', 'fecha_input' => ''];
+        $seguimiento = [];
+        $ediciones   = [];
+
+        $this->vista('dashboard/grupo', compact(
+            'grupo', 'participantes', 'csrf_token', 'intercambio', 'seguimiento', 'ediciones'
+        ));
+        
+    }
+
+    // POST /grupos
+    public function crear(): void
+    {
+        $this->requerirLogin();
+        $req = new Request();
+        $this->exigirCsrf($req);
+
+        $idUsuario = (int)$_SESSION['id_usuario'];
+        $nombre    = (string)$req->post('nombre_grupo', '');
+        $modelo    = new Grupo();
+
+        $v = new Validator(['nombre_grupo' => $nombre]);
+        $v->requerido('nombre_grupo', 'Escribe un nombre para el grupo.')
+          ->longitudMax('nombre_grupo', 100);
+        $error = $v->primerError();
+
+        // Integrantes: se ignoran las filas totalmente vacías
+        $integrantes = [];
+        if (!$error) {
+            $correos = $nombres = [];
+            foreach ((array)$req->post('integrantes', []) as $fila) {
+                $n = trim((string)($fila['nombre'] ?? ''));
+                $c = mb_strtolower(trim((string)($fila['correo'] ?? '')));
+                if ($n === '' && $c === '') {
+                    continue;
+                }
+                if ($n === '' || mb_strlen($n) > 100 || !filter_var($c, FILTER_VALIDATE_EMAIL)) {
+                    $error = 'Cada integrante necesita un nombre y un correo válido.';
+                    break;
+                }
+                if (in_array($c, $correos, true) || in_array(mb_strtolower($n), $nombres, true)) {
+                    $error = 'Hay integrantes con nombre o correo repetido.';
+                    break;
+                }
+                $correos[] = $c;
+                $nombres[] = mb_strtolower($n);
+                $integrantes[] = ['nombre' => $n, 'correo' => $c];
+            }
+            if (!$error && count($integrantes) > 49) {
+                $error = 'Máximo 50 participantes contando al anfitrión.';
+            }
+        }
+
+        if (!$error && $modelo->existeNombre($idUsuario, $nombre)) {
+            $error = 'Ya tienes un grupo con ese nombre.';
+        }
+
+        if (!$error) {
+            try {
+                $res = $modelo->crear($idUsuario, $nombre, $integrantes);
+            } catch (PDOException $e) {
+                $error = 'No se pudo crear el grupo. Revisa que no haya correos repetidos.';
+            }
+        }
+
+        if ($error) {
+            $this->mostrarIndex($error, $nombre);
+            return;
+        }
+
+        // TODO (Correos): enviar las invitaciones con $res['invitaciones'] (nombre, correo, token)
+        $this->redirigir('/grupos/' . $res['id_grupo']);
+    }
+
+    // POST /grupos/{id}/editar
+    public function editar(string $id): void
+    {
+        $this->requerirLogin();
+        $req = new Request();
+        $this->exigirCsrf($req);
+
+        $idUsuario = (int)$_SESSION['id_usuario'];
+        $nombre    = (string)$req->post('nombre_grupo', '');
+        $modelo    = new Grupo();
+
+        if (!$modelo->buscar((int)$id, $idUsuario)) {
+            http_response_code(404);
+            exit('Grupo no encontrado');
+        }
+
+        $v = new Validator(['nombre_grupo' => $nombre]);
+        $v->requerido('nombre_grupo')->longitudMax('nombre_grupo', 100);
+        if (!$v->falla() && !$modelo->existeNombre($idUsuario, $nombre, (int)$id)) {
+            $modelo->actualizar((int)$id, $idUsuario, $nombre);
+        }
+        $this->redirigir('/grupos/' . (int)$id);
+    }
+
+    // POST /grupos/{id}/eliminar
+    public function eliminar(string $id): void
+    {
+        $this->requerirLogin();
+        $req = new Request();
+        $this->exigirCsrf($req);
+
+        $idUsuario = (int)$_SESSION['id_usuario'];
+        $modelo    = new Grupo();
+        $grupo     = $modelo->buscar((int)$id, $idUsuario);
+
+        if (!$grupo) {
+            http_response_code(404);
+            exit('Grupo no encontrado');
+        }
+        // Con un sorteo activo el grupo está bloqueado
+        if ($grupo['estado'] === 'en_curso') {
+            $this->redirigir('/grupos/' . (int)$id);
+        }
+
+        $modelo->eliminar((int)$id, $idUsuario);
+        $this->redirigir('/grupos');
+    }
+
+    private function exigirCsrf(Request $req): void
+    {
+        if (!Session::validarCsrf($req->post('csrf_token'))) {
+            http_response_code(419);
+            exit('Sesión expirada. Recarga la página e inténtalo de nuevo.');
+        }
+    }
+    
 }

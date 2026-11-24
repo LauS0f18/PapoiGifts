@@ -9,7 +9,7 @@
 $titulo       = 'Mis grupos - PapoiGift';
 $paginaActiva = 'grupos';
 $estilos      = ['/css/dashboard.css'];
-$scripts      = ['/js/grupos.js'];
+$scripts      = ['/js/grupos.js', '/js/modal_grupo.js'];
 
 $grupos        = $grupos ?? [];
 $nombre_usuario = $nombre_usuario ?? '';
