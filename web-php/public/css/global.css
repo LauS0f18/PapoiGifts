@@ -22,6 +22,7 @@
   --error-borde: #e5b5aa;
   --exito-fondo: #e6f0ea;
   --exito-borde: #b9d2c2;
+  --peligro: #8a2f22;
 }
 
 /* ---------- Base ---------- */
@@ -150,6 +151,24 @@ body {
 /* ---------- Botones ---------- */
 .btn-primary,
 .btn-secondary,
+.btn-cancel
+.btn-danger,
+.btn-danger-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 10px;
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
 .btn-cancel {
   display: inline-flex;
   align-items: center;
@@ -186,12 +205,38 @@ body {
 
 .btn-primary:hover,
 .btn-secondary:hover,
-.btn-cancel:hover {
+.btn-cancel:hover,
+.btn-danger:hover,
+.btn-danger-outline:hover {
   filter: brightness(0.92);
 }
 
 .btn-block {
   width: 100%;
+}
+.btn-danger {
+  background: var(--peligro);
+  color: var(--blanco);
+}
+
+.btn-danger-outline {
+  background: transparent;
+  color: var(--peligro);
+  border: 1px solid var(--peligro);
+}
+
+.btn-danger-outline:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: none;
+}
+
+/* Versión compacta para botones junto al título */
+.btn-sm {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 13px;
+  gap: 8px;
 }
 
 .btn-primary:disabled,
@@ -422,6 +467,16 @@ body {
   flex-shrink: 0;
   font-size: 22px;
 }
+
+.info-banner-danger {
+  background: var(--error-fondo);
+  border-color: var(--error-borde);
+}
+
+.info-banner-danger i {
+  color: var(--peligro);
+}
+
 
 @media (max-width: 640px) {
   .modal-card {

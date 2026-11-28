@@ -9,10 +9,8 @@ class GrupoController extends Controller
     // Pasa a la vista: $nombre_usuario (string) y $grupos (array).
     // Cada grupo: id_grupo, nombre_grupo, tematica|null, fecha_texto|null,
     //             estado ('en_curso'|'sin_sorteo'), num_participantes.
-public function index(): void
+    public function index(): void
     {
-        $_SESSION['id_usuario'] = 1;
-        $_SESSION['nombre'] = 'Ana';
         $this->requerirLogin();
         $this->mostrarIndex();
     }
@@ -24,22 +22,30 @@ public function index(): void
         $csrf_token     = Session::tokenCsrf();
 
         $this->vista('dashboard/grupos', compact(
-            'nombre_usuario', 'grupos', 'csrf_token', 'error_grupo', 'nombre_grupo_old'
+            'nombre_usuario',
+            'grupos',
+            'csrf_token',
+            'error_grupo',
+            'nombre_grupo_old'
         ));
-
     }
-     // GET /grupos/{id}
+    // GET /grupos/{id}
     public function ver(string $id): void
     {
         $this->requerirLogin();
+        $this->mostrarGrupo((int)$id);
+    }
+
+    private function mostrarGrupo(int $id, ?string $error_editar = null, string $nombre_old = ''): void
+    {
         $modelo = new Grupo();
-        $grupo  = $modelo->buscar((int)$id, (int)$_SESSION['id_usuario']);
+        $grupo  = $modelo->buscar($id, (int)$_SESSION['id_usuario']);
         if (!$grupo) {
             http_response_code(404);
             exit('Grupo no encontrado');
         }
 
-        $participantes = $modelo->participantes((int)$id);
+        $participantes = $modelo->participantes($id);
         $csrf_token    = Session::tokenCsrf();
 
         // TODO (módulo Sorteo): llenar con datos reales
@@ -48,9 +54,15 @@ public function index(): void
         $ediciones   = [];
 
         $this->vista('dashboard/grupo', compact(
-            'grupo', 'participantes', 'csrf_token', 'intercambio', 'seguimiento', 'ediciones'
+            'grupo',
+            'participantes',
+            'csrf_token',
+            'intercambio',
+            'seguimiento',
+            'ediciones',
+            'error_editar',
+            'nombre_old'
         ));
-        
     }
 
     // POST /grupos
@@ -66,7 +78,7 @@ public function index(): void
 
         $v = new Validator(['nombre_grupo' => $nombre]);
         $v->requerido('nombre_grupo', 'Escribe un nombre para el grupo.')
-          ->longitudMax('nombre_grupo', 100);
+            ->longitudMax('nombre_grupo', 100);
         $error = $v->primerError();
 
         // Integrantes: se ignoran las filas totalmente vacías
@@ -172,5 +184,4 @@ public function index(): void
             exit('Sesión expirada. Recarga la página e inténtalo de nuevo.');
         }
     }
-    
 }

@@ -25,8 +25,8 @@ $nombre_grupo_old = $nombre_grupo_old ?? '';
                     name="nombre_grupo"
                     placeholder="Por ejemplo, Intercambio Navidad"
                     required
-                    maxlength="100">
-                    value="<?= $e($nombre_grupo_old) ?>"
+                    maxlength="100"
+                    value="<?= $e($nombre_grupo_old) ?>">
             </div>
 
             <div class="members-section">

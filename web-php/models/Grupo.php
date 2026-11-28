@@ -188,14 +188,15 @@ class Grupo extends Modelo
     public function participantes(int $idGrupo): array
     {
         $stmt = $this->db->prepare(
-            "SELECT id_participantes, nombre, correo,
-            CASE WE¡HEN correo_confirmado THEN 'confirmado' ELSE 'pendiente' END AS estado THEN 'confirmado' ELSE
-            FRoM participamtes WHERE id_grupo = :grupo AND activo ORDER BY id_participante"
+            "SELECT id_participante, nombre, correo,
+                    CASE WHEN correo_confirmado THEN 'confirmado' ELSE 'pendiente' END AS estado
+             FROM participantes
+             WHERE id_grupo = :grupo AND activo
+             ORDER BY id_participante"
         );
         $stmt->execute(['grupo' => $idGrupo]);
         return $stmt->fetchAll();
     }
-
     // "2026-12-24 19:00:00+00" -> "24 de diciembre de 2026" (en la zona horaria de la app).
     private function fechaTexto(string $fecha): string
     {

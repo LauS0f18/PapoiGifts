@@ -16,3 +16,29 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 });
+
+// Modales del grupo (editar / eliminar):
+document.addEventListener('DOMContentLoaded', () => {
+    const cerrarTodos = () =>
+        document.querySelectorAll('[data-modal].is-open').forEach((m) => m.classList.remove('is-open'));
+
+    document.querySelectorAll('[data-abrir-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const modal = document.getElementById(btn.dataset.abrirModal);
+            if (!modal) return;
+            modal.classList.add('is-open');
+            const campo = modal.querySelector('input[type="text"]');
+            if (campo) { campo.focus(); campo.select(); }
+        });
+    });
+    document.querySelectorAll('[data-modal]').forEach((modal) => {
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) cerrarTodos();
+        });
+        modal.querySelectorAll('[data-cerrar-modal]').forEach((b)=> b.addEventListener('click', cerrarTodos));
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') cerrarTodos();
+    });
+
+});

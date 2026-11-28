@@ -635,6 +635,43 @@ details[open] .historial-chevron { transform: rotate(180deg); }
   height: 20px;
 }
 
+
+/* Título del grupo + lápiz para editar el nombre */
+.group-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-icon-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  border-radius: 10px;
+  color: var(--botones);
+  font-size: 18px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-icon-edit:hover {
+  background: var(--tab-bg);
+}
+
+
+/* Acciones del encabezado del grupo: estado + eliminar */
+.group-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 @media (max-width: 640px) {
   .historial-card-top,
   .historial-locked-banner {
