@@ -17,7 +17,7 @@ Plataforma web para gestionar y sortear intercambios de regalos. El organizador 
 * **Aplicación web y lógica de negocio:** PHP 8.3 con POO y patrón arquitectónico MVC
 * **Base de datos y almacenamiento:** Supabase (PostgreSQL + Supabase Storage)
 * **Interfaz:** HTML5, CSS3, Bootstrap 5 y JavaScript (ES6+)
-* **Notificaciones:** Brevo (API / SMTP)
+* **Correos:** Brevo (API / SMTP)
 * **Despliegue:** Render (Docker con Apache)
 
 ---
