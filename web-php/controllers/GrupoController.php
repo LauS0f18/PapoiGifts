@@ -51,8 +51,9 @@ class GrupoController extends Controller
         // TODO (módulo Sorteo): llenar con datos reales
         $intercambio = ['fecha_texto' => '', 'hora_texto' => '', 'fecha_input' => ''];
         $seguimiento = [];
-        $ediciones = (new Historial())->ediciones($id);;
+        $ediciones = (new Historial())->ediciones($id);
 
+        $sorteos_previos = (new Historial())->totalEdiciones($id);
         $this->vista('dashboard/grupo', compact(
             'grupo',
             'participantes',
@@ -61,7 +62,8 @@ class GrupoController extends Controller
             'seguimiento',
             'ediciones',
             'error_editar',
-            'nombre_old'
+            'nombre_old', 
+            'sorteos_previos'
         ));
     }
 
@@ -145,11 +147,21 @@ class GrupoController extends Controller
             exit('Grupo no encontrado');
         }
 
-        $v = new Validator(['nombre_grupo' => $nombre]);
-        $v->requerido('nombre_grupo')->longitudMax('nombre_grupo', 100);
-        if (!$v->falla() && !$modelo->existeNombre($idUsuario, $nombre, (int)$id)) {
-            $modelo->actualizar((int)$id, $idUsuario, $nombre);
+                $v = new Validator(['nombre_grupo' => $nombre]);
+        $v->requerido('nombre_grupo', 'Escribe un nombre para el grupo.')
+          ->longitudMax('nombre_grupo', 100);
+        $error = $v->primerError();
+
+        if (!$error && $modelo->existeNombre($idUsuario, $nombre, (int)$id)) {
+            $error = 'Ya tienes un grupo con ese nombre.';
         }
+
+        if ($error) {
+            $this->mostrarGrupo((int)$id, $error, $nombre);
+            return;
+        }
+
+        $modelo->actualizar((int)$id, $idUsuario, $nombre);
         $this->redirigir('/grupos/' . (int)$id);
     }
 

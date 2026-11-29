@@ -4,6 +4,8 @@
 // Solo los participantes confirmados entran al sorteo.
 $confirmados = count(array_filter($participantes ?? [], fn($p) => $p['estado'] === 'confirmado'));
 $total       = count($participantes ?? []);
+$sorteos_previos = $sorteos_previos ?? 0;
+$k_max = SorteoService::kMaximo((int)$sorteos_previos, $confirmados);
 ?>
 
 
@@ -43,9 +45,15 @@ $total       = count($participantes ?? []);
                 class="rule-number-input"
                 value="0"
                 min="0"
-                max="20">
-            <p class="rule-hint">
-                Veces que un destinatario puede repetirse en todo el historial (1 = nunca se repite)
+                max="<?= (int)$k_max ?>"
+                data-sorteos-previos="<?= (int)$sorteos_previos ?>"
+                <?= $k_max === 0 ? 'readonly' : '' ?>>
+                        <p class="rule-hint" id="regla-k-ayuda">
+                <?php if ($k_max === 0): ?>
+                    Aún no hay sorteos anteriores en este grupo, así que la regla es 0 (sin restricción).
+                <?php else: ?>
+                    Veces que un destinatario puede repetirse en todo el historial (1 = nunca se repite). Máximo: <?= (int)$k_max ?>.
+                <?php endif; ?>
             </p>
         </div>
 

@@ -19,6 +19,14 @@ class Historial extends Modelo
         return (int)$stmt->fetchColumn();
     }
 
+        // Cuántos sorteos se han hecho en el grupo (activos y finalizados). Sirve para el máximo de K.
+    public function totalEdiciones(int $idGrupo): int
+    {
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM intercambios WHERE id_grupo = :grupo');
+        $stmt->execute(['grupo' => $idGrupo]);
+        return (int)$stmt->fetchColumn();
+    }
+    
     // Cuantas veces cada persona le ha regalado a cada otra, en todas las ediciones del grupo
     // Devuelve [['emisor' => int, 'receptor' => int, 'veces' => int], ...]. Lo usa ValidadorK
     public function paresDelGrupo(int $idGrupo): array

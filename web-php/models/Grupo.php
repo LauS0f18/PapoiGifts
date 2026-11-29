@@ -80,6 +80,32 @@ class Grupo extends Modelo
         ];
     }
 
+        // Participantes confirmados del grupo, solo entre los ids indicados.
+    // Devuelve [id_participante => ['nombre' => ..., 'correo' => ...]].
+    public function confirmados(int $idGrupo, array $ids): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $ids)));
+        if (!$ids) {
+            return [];
+        }
+
+        $marcas = implode(',', array_fill(0, count($ids), '?'));
+        $stmt = $this->db->prepare(
+            "SELECT id_participante, nombre, correo
+             FROM participantes
+             WHERE id_grupo = ? AND activo AND correo_confirmado
+               AND id_participante IN ($marcas)
+             ORDER BY id_participante"
+        );
+        $stmt->execute(array_merge([$idGrupo], $ids));
+
+        $confirmados = [];
+        foreach ($stmt->fetchAll() as $f) {
+            $confirmados[(int)$f['id_participante']] = ['nombre' => $f['nombre'], 'correo' => $f['correo']];
+        }
+        return $confirmados;
+    }
+    
     // ¿El usuario ya tiene un grupo con ese nombre? (la tabla lo prohíbe con UNIQUE).
     // $excluirId sirve al editar, para no compararse consigo mismo.
     public function existeNombre(int $idUsuario, string $nombre, ?int $excluirId = null): bool
