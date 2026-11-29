@@ -51,7 +51,7 @@ class GrupoController extends Controller
         // TODO (módulo Sorteo): llenar con datos reales
         $intercambio = ['fecha_texto' => '', 'hora_texto' => '', 'fecha_input' => ''];
         $seguimiento = [];
-        $ediciones   = [];
+        $ediciones = (new Historial())->ediciones($id);;
 
         $this->vista('dashboard/grupo', compact(
             'grupo',
