@@ -1,10 +1,10 @@
 // Login: validación rápida en el navegador. El servidor vuelve a validar todo.
 document.addEventListener('DOMContentLoaded', () => {
-    const form = document.querySelector('form[action="/login"]');
+    const form = document.querySelector('form[data-form="login"]');
     if (!form) return;
 
-    const correo = form.querySelector('#correo');
-    const password = form.querySelector('#password');
+    const correo = form.querySelector('#login_correo');
+    const password = form.querySelector('#login_password');
     const boton = form.querySelector('button[type="submit"]');
 
     function mostrarError(texto) {

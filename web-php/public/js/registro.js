@@ -1,11 +1,11 @@
 // Registro: validación en tiempo real. El servidor vuelve a validar todo.
 document.addEventListener('DOMContentLoaded', () => {
-    const form = document.querySelector('form[action="/registro"]');
+    const form = document.querySelector('form[data-form="registro"]');
     if (!form) return;
 
-    const nombre = form.querySelector('#nombre');
-    const correo = form.querySelector('#correo');
-    const password = form.querySelector('#password');
+    const nombre = form.querySelector('#reg_nombre');
+    const correo = form.querySelector('#reg_correo');
+    const password = form.querySelector('#reg_password');
     const hint = form.querySelector('.input-hint');
     const boton = form.querySelector('button[type="submit"]');
     const MIN = 8;

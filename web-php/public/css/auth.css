@@ -72,6 +72,7 @@
 
 /* Pestañas tipo segmentado (Iniciar sesión / Registrarse) */
 .tabs-container {
+  position: relative;
   width: 100%;
   max-width: 440px;
   height: 48px;
@@ -83,7 +84,26 @@
   border-radius: 11px;
 }
 
+/* Fondo blanco que se desliza bajo la pestaña activa */
+.tab-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 12px) / 2);
+  background: var(--blanco);
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  pointer-events: none;
+}
+
+.tabs-container[data-modo="registro"] .tab-indicator {
+  transform: translateX(calc(100% + 4px));
+}
+
 .tab-btn {
+  position: relative;
+  z-index: 1;
   flex: 1;
   display: flex;
   justify-content: center;
@@ -100,10 +120,62 @@
 }
 
 .tab-btn.active {
-  background: var(--blanco);
   color: var(--titulos);
   font-weight: 600;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+/* Acceso (/login): los paneles de iniciar sesión y registro se deslizan dentro de la tarjeta */
+.auth-viewport {
+  width: 100%;
+  overflow: hidden;
+}
+
+.auth-track {
+  width: 200%;
+  display: flex;
+  align-items: flex-start; /* cada panel mide lo suyo; el visor toma la altura del activo */
+}
+
+.auth-track[data-modo="registro"] {
+  transform: translateX(-50%);
+}
+
+.auth-pane {
+  flex: none;
+  width: 50%;
+  padding: 4px; /* margen para que el borde de enfoque de los campos no se recorte */
+  display: flex;
+  justify-content: center;
+}
+
+/* Las animaciones se activan después de pintar el estado inicial (evita un salto al cargar) */
+.is-ready .tab-indicator,
+.is-ready .auth-track {
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.is-ready .auth-viewport {
+  transition: height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.login-intro h1,
+.login-intro p {
+  transition: opacity 0.15s ease;
+}
+
+.login-intro.is-changing h1,
+.login-intro.is-changing p {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-ready .tab-indicator,
+  .is-ready .auth-track,
+  .is-ready .auth-viewport,
+  .login-intro h1,
+  .login-intro p {
+    transition: none;
+  }
 }
 
 /* Enlaces */
