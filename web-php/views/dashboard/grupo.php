@@ -8,7 +8,7 @@
 $titulo       = ($grupo['nombre_grupo'] ?? 'Grupo') . ' - PapoiGift';
 $paginaActiva = 'grupos';
 $estilos      = ['/css/grupo.css'];
-$scripts = ['/js/grupo.js', '/js/sorteo_activo.js', '/js/sorteo_nuevo.js'];
+$scripts = ['/js/grupo.js', '/js/sorteo_activo.js', '/js/sorteo_nuevo.js', '/js/vista_previa_correo.js'];
 $e = fn($v) => htmlspecialchars((string)($v ?? ''));
 
 $activo = ($grupo['estado'] ?? '') === 'en_curso';

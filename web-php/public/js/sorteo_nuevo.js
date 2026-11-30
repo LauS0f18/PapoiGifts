@@ -169,7 +169,7 @@
         fetch('/api/grupos/' + idGrupo + '/sortear', {
             method: 'POST',
             headers: { 'X-CSRF-Token': csrf },
-            body: datos()
+            body: new FormData(form)
         })
             .then(function (r) { return r.json().then(function (j) { return { estado: r.status, datos: j }; }); })
             .then(function (r) {

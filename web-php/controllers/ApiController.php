@@ -11,7 +11,7 @@ class ApiController extends Controller
 
         $k = $this->leerK($req);
         if ($k === null) {
-                        $this->json(['ok' => false, 'error' => 'La regla K debe ser un número entero, 0 o mayor.'], 422);
+            $this->json(['ok' => false, 'error' => 'La regla K debe ser un número entero, 0 o mayor.'], 422);
             return;
         }
 
@@ -31,11 +31,11 @@ class ApiController extends Controller
 
         $v = new Validator($post);
         $v->requerido('fecha_evento', 'Elige la fecha y hora del intercambio.')
-          ->fechaFutura('fecha_evento', 'La fecha debe ser posterior a ahora.')
-                    ->entero('regla_k', 0, null, 'La regla K debe ser un número entero, 0 o mayor.')
-          ->url('url_ubicacion', 'El enlace del mapa no es válido.')
-          ->longitudMax('direccion_texto', 255, 'La dirección es demasiado larga.')
-          ->longitudMax('mensaje_personalizado', 1000, 'El mensaje es demasiado largo.');
+            ->fechaFutura('fecha_evento', 'La fecha debe ser posterior a ahora.')
+            ->entero('regla_k', 0, null, 'La regla K debe ser un número entero, 0 o mayor.')
+            ->url('url_ubicacion', 'El enlace del mapa no es válido.')
+            ->longitudMax('direccion_texto', 255, 'La dirección es demasiado larga.')
+            ->longitudMax('mensaje_personalizado', 1000, 'El mensaje es demasiado largo.');
         $errores = $v->errores();
 
         $tematica = (string)($post['tematica'] ?? 'sin_tema');
@@ -43,8 +43,11 @@ class ApiController extends Controller
             $errores['tematica'] = 'Elige una temática válida.';
         }
 
-        $fecha = DateTime::createFromFormat('Y-m-d\TH:i', (string)($post['fecha_evento'] ?? ''),
-            new DateTimeZone(date_default_timezone_get()));
+        $fecha = DateTime::createFromFormat(
+            'Y-m-d\TH:i',
+            (string)($post['fecha_evento'] ?? ''),
+            new DateTimeZone(date_default_timezone_get())
+        );
         if (!$fecha && !isset($errores['fecha_evento'])) {
             $errores['fecha_evento'] = 'La fecha no es válida.';
         }
@@ -52,6 +55,18 @@ class ApiController extends Controller
         if ($errores) {
             $this->json(['ok' => false, 'errores' => $errores, 'error' => reset($errores)], 422);
             return;
+        }
+
+        $rutaImagen = null;
+        $storage    = new StorageService();
+        $archivo    = $_FILES['imagen_tarjeta'] ?? null;
+        if ($archivo && ($archivo['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            try {
+                $rutaImagen = $storage->subirImagen($archivo);
+            } catch (InvalidArgumentException | RuntimeException $e) {
+                $this->json(['ok' => false, 'error' => $e->getMessage()], 422);
+                return;
+            }
         }
 
         $resultado = (new SorteoService())->realizar(
@@ -65,11 +80,17 @@ class ApiController extends Controller
                 'mensaje_personalizado' => $this->opcional($post['mensaje_personalizado'] ?? ''),
                 'direccion_texto' => $this->opcional($post['direccion_texto'] ?? ''),
                 'url_ubicacion' => $this->opcional($post['url_ubicacion'] ?? ''),
-                'imagen_tarjeta' => null,   // TODO: StorageService (Montserrat)
+                'imagen_tarjeta' => $rutaImagen,   // TODO: StorageService (Montserrat)
             ]
         );
 
         if (!$resultado['ok']) {
+            if ($rutaImagen) {
+                try {
+                    $storage->eliminar($rutaImagen);
+                } catch (Throwable) {
+                }
+            }
             $estado = in_array($resultado['codigo'], ['bloqueado'], true) ? 409 : 422;
             $this->json(['ok' => false, 'codigo' => $resultado['codigo'], 'error' => $resultado['error']], $estado);
             return;
@@ -135,7 +156,7 @@ class ApiController extends Controller
         $k = $req->post('regla_k', '0');
         $k = ($k === '' || $k === null) ? '0' : $k;
         $n = filter_var($k, FILTER_VALIDATE_INT);
-                return ($n === false || $n < 0) ? null : $n;   // el máximo real lo decide SorteoService
+        return ($n === false || $n < 0) ? null : $n;   // el máximo real lo decide SorteoService
     }
 
     private function opcional(mixed $valor): ?string
