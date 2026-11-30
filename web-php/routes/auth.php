@@ -4,7 +4,6 @@ $router->get('/',                              [AuthController::class, 'inicio']
 $router->get('/login',                         [AuthController::class, 'mostrarLogin']);
 $router->post('/login',                        [AuthController::class, 'login']);
 $router->get('/registro',                      [AuthController::class, 'mostrarRegistro']);
-$router->post('/registro',                     [AuthController::class, 'registro']);
 $router->get('/recuperar-password',            [AuthController::class, 'mostrarRecuperar']);
 $router->post('/recuperar-password',           [AuthController::class, 'recuperar']);
 $router->get('/restablecer-password/{token}',  [AuthController::class, 'mostrarRestablecer']);

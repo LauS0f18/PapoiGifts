@@ -21,16 +21,18 @@ class AuthController extends Controller
         $this->redirigir(Session::estaAutenticado() ? '/grupos' : '/login');
     }
 
+    // GET /login: una sola pantalla con iniciar sesión y registro (las pestañas deslizan, sin cambiar de ruta).
     public function mostrarLogin(): void
     {
         $this->redirigirSiHaySesion();
-        $this->vista('auth/login', ['csrf_token' => Session::tokenCsrf()]);
+        $this->vista('auth/acceso', ['csrf_token' => Session::tokenCsrf(), 'modo' => 'login']);
     }
 
+    // GET /registro (enlaces viejos): abre /login directamente en la pestaña de registro.
     public function mostrarRegistro(): void
     {
         $this->redirigirSiHaySesion();
-        $this->vista('auth/registro', ['csrf_token' => Session::tokenCsrf()]);
+        $this->redirigir('/login#registro');
     }
 
     public function mostrarRecuperar(): void
@@ -51,12 +53,18 @@ class AuthController extends Controller
 
     // ---------------------------------------------------------------- acciones (POST)
 
+    // POST /login: inicia sesión; con accion=registro (la pestaña "Registrarse") crea la cuenta.
     public function login(): void
     {
+        if (($_POST['accion'] ?? '') === 'registro') {
+            $this->registro();
+            return;
+        }
+
         $correo   = $this->normalizarCorreo($_POST['correo'] ?? '');
         $password = (string) ($_POST['password'] ?? '');
-        $fallo    = fn(string $e) => $this->vista('auth/login', [
-            'csrf_token' => Session::tokenCsrf(), 'error' => $e, 'correo' => $correo,
+        $fallo    = fn(string $e) => $this->vista('auth/acceso', [
+            'csrf_token' => Session::tokenCsrf(), 'modo' => 'login', 'error' => $e, 'correo' => $correo,
         ]);
 
         if (!$this->csrfValido()) {
@@ -86,13 +94,13 @@ class AuthController extends Controller
         $this->redirigir('/grupos');
     }
 
-    public function registro(): void
+    private function registro(): void
     {
         $nombre   = trim((string) ($_POST['nombre'] ?? ''));
         $correo   = $this->normalizarCorreo($_POST['correo'] ?? '');
         $password = (string) ($_POST['password'] ?? '');
-        $fallo    = fn(string $e) => $this->vista('auth/registro', [
-            'csrf_token' => Session::tokenCsrf(), 'error' => $e, 'nombre' => $nombre, 'correo' => $correo,
+        $fallo    = fn(string $e) => $this->vista('auth/acceso', [
+            'csrf_token' => Session::tokenCsrf(), 'modo' => 'registro', 'error' => $e, 'nombre' => $nombre, 'correo' => $correo,
         ]);
 
         if (!$this->csrfValido()) {

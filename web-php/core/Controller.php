@@ -2,10 +2,12 @@
 // Carga vistas y responde JSON.
 class Controller
 {
-    protected function vista(string $nombre, array $datos = []): void
+    // El parámetro se llama $__vista para que ninguna variable de $datos (p. ej. 'nombre')
+    // pueda pisarlo con extract() y cambiar el archivo que se carga.
+    protected function vista(string $__vista, array $datos = []): void
     {
         extract($datos);
-        require BASE_PATH . "/views/$nombre.php";
+        require BASE_PATH . "/views/$__vista.php";
     }
 
     protected function json(array $datos, int $codigo = 200): void
