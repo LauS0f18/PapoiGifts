@@ -5,7 +5,6 @@ class PlantillaNewYear extends PlantillaBase
     protected function tema(): array
     {
         return [
-            'emoji'            => '🎆',
             'banner'           => 'new_year.png',
             'color'            => '#8E44AD',
             'fondo'            => '#EDE7F6',

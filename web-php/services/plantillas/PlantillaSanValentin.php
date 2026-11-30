@@ -5,7 +5,6 @@ class PlantillaSanValentin extends PlantillaBase
     protected function tema(): array
     {
         return [
-            'emoji'            => '💝',
             'banner'           => '14_febrero.png',
             'color'            => '#D6336C',
             'fondo'            => '#FCE8EF',

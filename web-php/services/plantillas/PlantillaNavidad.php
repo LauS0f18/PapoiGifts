@@ -5,7 +5,6 @@ class PlantillaNavidad extends PlantillaBase
     protected function tema(): array
     {
         return [
-            'emoji'            => '🎄',
             'banner'           => 'navidad.png',
             'color'            => '#C0392B',
             'fondo'            => '#F3E7DF',
