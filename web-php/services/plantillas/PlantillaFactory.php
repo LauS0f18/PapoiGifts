@@ -12,11 +12,11 @@ class PlantillaFactory
     public static function crear(?string $tematica): PlantillaBase
     {
         return match ($tematica) {
-            'navideno'   => new PlantillaNavidad(),
-            'halloween'  => new PlantillaHalloween(),
-            '14_febrero' => new PlantillaSanValentin(),
-            'ano_nuevo'  => new PlantillaNewYear(),
-            default      => new PlantillaGenerica(),
+            'navideno',   'Navidad'       => new PlantillaNavidad(),
+            'halloween',  'Halloween'     => new PlantillaHalloween(),
+            '14_febrero', '14 de febrero' => new PlantillaSanValentin(),
+            'ano_nuevo',  'Año nuevo'     => new PlantillaNewYear(),
+            default                       => new PlantillaGenerica(),
         };
     }
 }

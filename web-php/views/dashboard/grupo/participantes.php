@@ -38,7 +38,10 @@
           <td>
             <div class="row-actions">
               <button type="button" class="action-icon" aria-label="Editar participante"><i class="bi bi-pencil-fill"></i></button>
-              <button type="button" class="action-icon" aria-label="Reenviar invitación"><i class="bi bi-envelope-fill"></i></button>
+              <form action="/grupos/<?= (int)$grupo['id_grupo'] ?>/participantes/<?= (int)$p['id_participante'] ?>/reenviar" method="POST" style="display:contents">
+                <input type="hidden" name="csrf_token" value="<?= $e($csrf_token) ?>">
+                <button type="submit" class="action-icon" aria-label="Reenviar invitación"><i class="bi bi-envelope-fill"></i></button>
+              </form>
               <button type="button" class="action-icon" aria-label="Eliminar participante"><i class="bi bi-trash-fill"></i></button>
             </div>
           </td>
@@ -46,7 +49,9 @@
       <?php endforeach; ?>
 
       <?php if (empty($participantes)): ?>
-        <tr><td colspan="4">Aún no hay participantes. Agrega el primero.</td></tr>
+        <tr>
+          <td colspan="4">Aún no hay participantes. Agrega el primero.</td>
+        </tr>
       <?php endif; ?>
     </tbody>
   </table>

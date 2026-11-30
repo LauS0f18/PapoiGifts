@@ -60,12 +60,12 @@ class ApiController extends Controller
             $this->leerIds($req),
             (int)$post['regla_k'],
             [
-                'fecha_evento'          => $fecha->format('Y-m-d H:i:sP'),
-                'tematica'              => SorteoService::TEMATICAS[$tematica],
+                'fecha_evento' => $fecha->format('Y-m-d H:i:sP'),
+                'tematica' => SorteoService::TEMATICAS[$tematica],
                 'mensaje_personalizado' => $this->opcional($post['mensaje_personalizado'] ?? ''),
-                'direccion_texto'       => $this->opcional($post['direccion_texto'] ?? ''),
-                'url_ubicacion'         => $this->opcional($post['url_ubicacion'] ?? ''),
-                'imagen_tarjeta'        => null,   // TODO: StorageService (Montserrat)
+                'direccion_texto' => $this->opcional($post['direccion_texto'] ?? ''),
+                'url_ubicacion' => $this->opcional($post['url_ubicacion'] ?? ''),
+                'imagen_tarjeta' => null,   // TODO: StorageService (Montserrat)
             ]
         );
 
@@ -75,9 +75,27 @@ class ApiController extends Controller
             return;
         }
 
-        // TODO (Correos): enviar un correo a cada elemento de $resultado['envios'].
-        // Esa lista trae quién regala a quién: se usa solo en el servidor, nunca se responde.
-        $this->json(['ok' => true, 'redirect' => '/grupos/' . (int)$id]);
+        // Correo de cada asignacion. Las asignaciones solo se usan aqui, nunca van al navegador.
+        set_time_limit(120);
+        $intercambios = new Intercambio();
+        $intercambio  = $intercambios->activoDeGrupo((int)$id);
+        $grupo        = (new Grupo())->buscar((int)$id, (int)$_SESSION['id_usuario']);
+        $correos      = new CorreoService();
+        $fallidos     = 0;
+
+        foreach ($resultado['envios'] as $envio) {
+            $asig = $intercambios->asignacion((int)$intercambio['id_intercambio'], (int)$envio['id_emisor']);
+            try {
+                if (!$asig || !$correos->enviarAsignacion($intercambio, $grupo, $asig)) {
+                    $fallidos++;
+                }
+            } catch (Throwable $e) {
+                error_log('Sorteo: error al enviar correo: ' . $e->getMessage());
+                $fallidos++;
+            }
+        }
+
+        $this->json(['ok' => true, 'redirect' => '/grupos/' . (int)$id, 'correos_fallidos' => $fallidos]);
     }
 
     // Exige sesión y token CSRF (cabecera X-CSRF-Token o campo csrf_token). Corta con JSON si falla.
