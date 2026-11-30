@@ -9,3 +9,5 @@ $router->post('/recuperar-password',           [AuthController::class, 'recupera
 $router->get('/restablecer-password/{token}',  [AuthController::class, 'mostrarRestablecer']);
 $router->post('/restablecer-password/{token}', [AuthController::class, 'restablecer']);
 $router->get('/logout',                        [AuthController::class, 'logout']);
+$router->post('/cuenta/credenciales',          [AuthController::class, 'cambiarCredenciales']);
+$router->post('/cuenta/eliminar',              [AuthController::class, 'eliminarCuenta']);

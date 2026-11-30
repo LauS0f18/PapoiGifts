@@ -90,7 +90,7 @@ class AuthController extends Controller
             $this->usuarios->actualizarPassword((int) $usuario['id_usuario'], password_hash($password, PASSWORD_DEFAULT));
         }
 
-        $this->iniciarSesion((int) $usuario['id_usuario'], $usuario['nombre']);
+        $this->iniciarSesion((int) $usuario['id_usuario'], $usuario['nombre'], $usuario['correo']);
         $this->redirigir('/grupos');
     }
 
@@ -126,7 +126,7 @@ class AuthController extends Controller
             return;
         }
 
-        $this->iniciarSesion($id, $nombre);
+        $this->iniciarSesion($id, $nombre, $correo);
         $this->redirigir('/grupos');
     }
 
@@ -201,13 +201,133 @@ class AuthController extends Controller
         $this->redirigir('/login');
     }
 
+    // ---------------------------------------------------------------- cuenta (menú del usuario, responden JSON)
+
+    // POST /cuenta/credenciales: cambia el correo y/o la contraseña. Exige la contraseña actual.
+    public function cambiarCredenciales(): void
+    {
+        $id = $this->idUsuarioJson();
+        if ($id === null) {
+            return;
+        }
+        if (!$this->csrfValido()) {
+            $this->json(['ok' => false, 'error' => 'Tu sesión expiró. Recarga la página e intenta de nuevo.'], 419);
+            return;
+        }
+
+        $usuario = $this->usuarios->buscarConHashPorId($id);
+        if (!$usuario) {
+            Session::logout();
+            $this->json(['ok' => false, 'error' => 'La cuenta ya no existe.', 'redirigir' => '/login'], 401);
+            return;
+        }
+
+        $actual    = (string) ($_POST['password_actual'] ?? '');
+        $nueva     = (string) ($_POST['password_nueva'] ?? '');
+        $confirmar = (string) ($_POST['password_confirmar'] ?? '');
+        $correo    = $this->normalizarCorreo($_POST['correo'] ?? '');
+        $error     = fn(string $e, int $codigo = 422) => $this->json(['ok' => false, 'error' => $e], $codigo);
+
+        // Primero la contraseña actual: así nadie con una sesión ajena puede sondear qué correos existen.
+        if ($actual === '' || !password_verify($actual, $usuario['password_hash'])) {
+            $error('La contraseña actual no es correcta.');
+            return;
+        }
+
+        if ($correo === '') {
+            $correo = $usuario['correo']; // campo vacío = no cambiar el correo
+        }
+        $cambiaCorreo = $correo !== $usuario['correo'];
+        $cambiaPass   = $nueva !== '';
+
+        if (!$this->correoValido($correo)) {
+            $error('Escribe un correo electrónico válido.');
+            return;
+        }
+        if ($cambiaPass) {
+            if ($mensaje = $this->errorPassword($nueva)) {
+                $error($mensaje);
+                return;
+            }
+            if ($nueva !== $confirmar) {
+                $error('Las contraseñas nuevas no coinciden.');
+                return;
+            }
+            if ($nueva === $actual) {
+                $error('La contraseña nueva debe ser distinta a la actual.');
+                return;
+            }
+        }
+        if (!$cambiaCorreo && !$cambiaPass) {
+            $error('No hay cambios que guardar.');
+            return;
+        }
+
+        $hash = $cambiaPass ? password_hash($nueva, PASSWORD_DEFAULT) : null;
+        if (!$this->usuarios->actualizarCredenciales($id, $correo, $hash)) {
+            $error('Ese correo ya está registrado en otra cuenta.', 409);
+            return;
+        }
+
+        $_SESSION['correo'] = $correo;
+        if ($cambiaPass) {
+            session_regenerate_id(true); // la contraseña cambió: se renueva el identificador de sesión
+        }
+
+        $this->json(['ok' => true, 'mensaje' => 'Credenciales actualizadas.', 'correo' => $correo]);
+    }
+
+    // POST /cuenta/eliminar: borra la cuenta y todos sus datos. Exige la contraseña y la casilla de confirmación.
+    public function eliminarCuenta(): void
+    {
+        $id = $this->idUsuarioJson();
+        if ($id === null) {
+            return;
+        }
+        if (!$this->csrfValido()) {
+            $this->json(['ok' => false, 'error' => 'Tu sesión expiró. Recarga la página e intenta de nuevo.'], 419);
+            return;
+        }
+
+        $usuario = $this->usuarios->buscarConHashPorId($id);
+        if (!$usuario) {
+            Session::logout();
+            $this->json(['ok' => true, 'redirigir' => '/login']);
+            return;
+        }
+        if (($_POST['confirmar'] ?? '') !== '1') {
+            $this->json(['ok' => false, 'error' => 'Marca la casilla para confirmar que quieres eliminar tu cuenta.'], 422);
+            return;
+        }
+        $actual = (string) ($_POST['password_actual'] ?? '');
+        if ($actual === '' || !password_verify($actual, $usuario['password_hash'])) {
+            $this->json(['ok' => false, 'error' => 'La contraseña no es correcta.'], 422);
+            return;
+        }
+
+        $this->usuarios->eliminar($id);
+        Session::logout();
+        $this->json(['ok' => true, 'redirigir' => '/login']);
+    }
+
     // ---------------------------------------------------------------- auxiliares
 
-    // Session::login solo guarda el id; el nombre lo usa navbar.php.
-    private function iniciarSesion(int $id, string $nombre): void
+    // Session::login solo guarda el id; el nombre y el correo los usa navbar.php.
+    private function iniciarSesion(int $id, string $nombre, string $correo): void
     {
         Session::login($id);
         $_SESSION['nombre'] = $nombre;
+        $_SESSION['correo'] = $correo;
+    }
+
+    // Para los endpoints JSON: devuelve el id del usuario o responde 401 y devuelve null.
+    private function idUsuarioJson(): ?int
+    {
+        if (!Session::estaAutenticado()) {
+            $this->json(['ok' => false, 'error' => 'Tu sesión expiró. Inicia sesión de nuevo.', 'redirigir' => '/login'], 401);
+            return null;
+        }
+        return (int) $_SESSION['id_usuario'];
     }
 
     private function htmlRecuperacion(string $nombre, string $enlace): string

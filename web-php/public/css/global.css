@@ -119,19 +119,63 @@ body {
   z-index: 10;
 }
 
-.user-menu-list a {
-  display: block;
+.user-menu-list a,
+.user-menu-list button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   padding: 10px 12px;
+  border: 0;
   border-radius: 8px;
+  background: none;
   font-family: "Inter", sans-serif;
   font-size: 14px;
   font-weight: 500;
+  text-align: left;
   color: var(--titulos);
   text-decoration: none;
+  cursor: pointer;
 }
 
-.user-menu-list a:hover {
+.user-menu-list a:hover,
+.user-menu-list button:hover {
   background: var(--fondo);
+}
+
+.user-menu-list i {
+  font-size: 16px;
+  color: var(--descripciones);
+}
+
+.user-menu-list .user-menu-danger,
+.user-menu-list .user-menu-danger i {
+  color: var(--peligro);
+}
+
+.user-menu-sep {
+  margin: 6px 4px;
+  border: 0;
+  border-top: 1px solid var(--borde-tarjeta);
+}
+
+/* Casilla de confirmación dentro de los modales */
+.check-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--titulos);
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.check-line input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  accent-color: var(--botones);
 }
 
 /* ---------- Cabecera con logo centrado (login, registro, públicas) ---------- */
