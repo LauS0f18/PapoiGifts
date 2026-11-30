@@ -158,25 +158,25 @@ class ParticipanteController extends Controller
     // Usa MailService::enviar($correo, $nombre, $asunto, $html): bool, el mismo contrato que ya
     // usa AuthController. Mientras ese servicio no exista o falle, no se rompe la petición: el
     // participante queda guardado como pendiente y el organizador puede reenviar la invitación.
+    // El token ya se guardo en el participante, se usa para encontrarlo.
     private function enviarInvitacion(string $correo, string $nombre, string $nombreGrupo, string $token): bool
     {
-        $enlace = APP_URL . '/confirmar/' . $token;
-        $n = htmlspecialchars($nombre);
-        $g = htmlspecialchars($nombreGrupo);
-        $e = htmlspecialchars($enlace);
-        $dias = Participante::DIAS_TOKEN;
+        $st = Conexion::obtener()->prepare(
+            'SELECT id_participante, id_grupo FROM participantes WHERE token_confirmacion = :t'
+        );
+        $st->execute(['t' => $token]);
+        $p = $st->fetch();
+        if (!$p) {
+            return false;
+        }
 
-        $html = "<p>Hola $n,</p>
-<p>Te invitaron a participar en el intercambio de regalos «<strong>$g</strong>» en PapoiGift.</p>
-<p>Confirma tu participación aquí (no necesitas crear una cuenta):</p>
-<p><a href=\"$e\">Confirmar mi participación</a></p>
-<p>El enlace vence en $dias días. Si no esperabas este correo, puedes ignorarlo.</p>";
-
-        // El búfer evita que se cuele texto suelto (p. ej. si MailService.php aún es un archivo
-        // de comentarios sin etiqueta <?php) y rompa el redirect posterior.
         ob_start();
         try {
-            return (bool) (new MailService())->enviar($correo, $nombre, "Confirma tu participación en «{$nombreGrupo}» - PapoiGift", $html);
+            return (new CorreoService())->enviarInvitacion(
+                (int) $p['id_grupo'],
+                (int) $p['id_participante'],
+                (int) $_SESSION['id_usuario']
+            ) === true;
         } catch (Throwable $ex) {
             error_log('ParticipanteController: no se pudo enviar la invitación a ' . $correo . ': ' . $ex->getMessage());
             return false;

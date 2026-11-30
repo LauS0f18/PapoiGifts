@@ -52,11 +52,13 @@ unset($_SESSION['flash_participantes']);
         </tr>
       </thead>
       <tbody>
+        <?php $idAnfitrion = !empty($participantes) ? (int) min(array_column($participantes, 'id_participante')) : 0; ?>
         <?php foreach (($participantes ?? []) as $p): ?>
           <?php $conf = $p['estado'] === 'confirmado'; ?>
+          <?php $esAnfitrion = (int) $p['id_participante'] === $idAnfitrion; ?>
           <tr data-participante data-id="<?= (int) $p['id_participante'] ?>"
-              data-nombre="<?= $e($p['nombre']) ?>" data-correo="<?= $e($p['correo']) ?>"
-              data-estado="<?= $conf ? 'confirmado' : 'pendiente' ?>">
+            data-nombre="<?= $e($p['nombre']) ?>" data-correo="<?= $e($p['correo']) ?>"
+            data-estado="<?= $conf ? 'confirmado' : 'pendiente' ?>">
             <td><?= $e($p['nombre']) ?></td>
             <td><?= $e($p['correo']) ?></td>
             <td>
@@ -64,34 +66,41 @@ unset($_SESSION['flash_participantes']);
             </td>
             <td>
               <div class="row-actions">
-                <button type="button" class="action-icon" data-part-editar
-                        data-id="<?= (int) $p['id_participante'] ?>" data-nombre="<?= $e($p['nombre']) ?>" data-correo="<?= $e($p['correo']) ?>"
-                        aria-label="Editar a <?= $e($p['nombre']) ?>" title="Editar">
-                  <i class="bi bi-pencil-fill" aria-hidden="true"></i>
-                </button>
+                <?php if (!$esAnfitrion): ?>
+                  <button type="button" class="action-icon" data-part-editar
+                    data-id="<?= (int) $p['id_participante'] ?>" data-nombre="<?= $e($p['nombre']) ?>" data-correo="<?= $e($p['correo']) ?>"
+                    aria-label="Editar a <?= $e($p['nombre']) ?>" title="Editar">
+                    <i class="bi bi-pencil" aria-hidden="true"></i>
+                  </button>
+                <?php endif; ?>
 
                 <form action="/grupos/<?= $idGrupo ?>/participantes/<?= (int) $p['id_participante'] ?>/reenviar" method="POST" style="margin:0">
                   <input type="hidden" name="csrf_token" value="<?= $e($csrf_token) ?>">
                   <button type="submit" class="action-icon" aria-label="Reenviar invitación a <?= $e($p['nombre']) ?>"
-                          title="<?= $conf ? 'Ya confirmó su participación' : 'Reenviar invitación' ?>" <?= $conf ? 'disabled' : '' ?>>
-                    <i class="bi bi-envelope-fill" aria-hidden="true"></i>
+                    title="<?= $conf ? 'Ya confirmó su participación' : 'Reenviar invitación' ?>" <?= $conf ? 'disabled' : '' ?>>
+                    
+                    <i class="bi bi-envelope" aria-hidden="true"></i>
                   </button>
                 </form>
 
-                <button type="button" class="action-icon" data-part-eliminar
-                        data-id="<?= (int) $p['id_participante'] ?>" data-nombre="<?= $e($p['nombre']) ?>"
-                        aria-label="Eliminar a <?= $e($p['nombre']) ?>"
-                        title="<?= !empty($activo) ? 'No se puede dar de baja con un sorteo activo' : 'Eliminar' ?>"
-                        <?= !empty($activo) ? 'disabled' : '' ?>>
-                  <i class="bi bi-trash-fill" aria-hidden="true"></i>
-                </button>
+                <?php if (!$esAnfitrion): ?>
+                  <button type="button" class="action-icon" data-part-eliminar
+                    data-id="<?= (int) $p['id_participante'] ?>" data-nombre="<?= $e($p['nombre']) ?>"
+                    aria-label="Eliminar a <?= $e($p['nombre']) ?>"
+                    title="<?= !empty($activo) ? 'No se puede dar de baja con un sorteo activo' : 'Eliminar' ?>"
+                    <?= !empty($activo) ? 'disabled' : '' ?>>
+                    <i class="bi bi-trash" aria-hidden="true"></i>
+                  </button>
+                <?php endif; ?>
               </div>
             </td>
           </tr>
         <?php endforeach; ?>
 
         <?php if (empty($participantes)): ?>
-          <tr><td colspan="4">Aún no hay participantes. Agrega el primero.</td></tr>
+          <tr>
+            <td colspan="4">Aún no hay participantes. Agrega el primero.</td>
+          </tr>
         <?php endif; ?>
 
         <tr id="participantes-sin-resultados" hidden>
@@ -123,7 +132,7 @@ unset($_SESSION['flash_participantes']);
       <div class="modal-actions">
         <button type="button" class="btn-cancel" data-cerrar-modal>Cancelar</button>
         <button type="submit" class="btn-primary">
-          <i class="bi bi-envelope-fill" aria-hidden="true"></i>
+          <i class="bi bi-envelope" aria-hidden="true"></i>
           <span data-part-texto-enviar>Agregar y enviar invitación</span>
         </button>
       </div>
@@ -176,7 +185,7 @@ unset($_SESSION['flash_participantes']);
       <div class="modal-actions">
         <button type="button" class="btn-cancel" data-cerrar-modal>Cancelar</button>
         <button type="submit" class="btn-danger">
-          <i class="bi bi-trash-fill" aria-hidden="true"></i>
+          <i class="bi bi-trash" aria-hidden="true"></i>
           <span data-part-texto-enviar>Sí, eliminar</span>
         </button>
       </div>

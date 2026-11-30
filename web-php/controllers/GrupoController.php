@@ -48,9 +48,19 @@ class GrupoController extends Controller
         $participantes = $modelo->participantes($id);
         $csrf_token    = Session::tokenCsrf();
 
-        // TODO (módulo Sorteo): llenar con datos reales
-        $intercambio = ['fecha_texto' => '', 'hora_texto' => '', 'fecha_input' => ''];
+                $intercambio = ['fecha_texto' => '', 'hora_texto' => '', 'fecha_input' => ''];
         $seguimiento = [];
+        $modeloIntercambio = new Intercambio();
+        $activoActual = $modeloIntercambio->activoDeGrupo($id);
+        if ($activoActual) {
+            $fechaEvento = FormatoFecha::desdeBD($activoActual['fecha_evento']);
+            $intercambio = [
+                'fecha_texto' => FormatoFecha::texto($fechaEvento),
+                'hora_texto'  => FormatoFecha::hora($fechaEvento) . ' h',
+                'fecha_input' => $fechaEvento->format('Y-m-d\TH:i'),
+            ];
+            $seguimiento = $modeloIntercambio->seguimientoEnvios((int)$activoActual['id_intercambio']);
+        }
         $ediciones = (new Historial())->ediciones($id);
 
         $sorteos_previos = (new Historial())->totalEdiciones($id);
@@ -127,7 +137,24 @@ class GrupoController extends Controller
             return;
         }
 
-        // TODO (Correos): enviar las invitaciones con $res['invitaciones'] (nombre, correo, token)
+                // Invitación de confirmación a cada invitado (el anfitrión ya entra confirmado).
+        set_time_limit(120);
+        $correos   = new CorreoService();
+        $porCorreo = [];
+        foreach ($modelo->participantes($res['id_grupo']) as $p) {
+            $porCorreo[$p['correo']] = (int)$p['id_participante'];
+        }
+        foreach ($res['invitaciones'] as $inv) {
+            $idPart = $porCorreo[$inv['correo']] ?? null;
+            if ($idPart === null) {
+                continue;
+            }
+            try {
+                $correos->enviarInvitacion($res['id_grupo'], $idPart, $idUsuario);
+            } catch (Throwable $e) {
+                error_log('Grupo: no se pudo enviar la invitación a ' . $inv['correo'] . ': ' . $e->getMessage());
+            }
+        }
         $this->redirigir('/grupos/' . $res['id_grupo']);
     }
 

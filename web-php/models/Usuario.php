@@ -58,13 +58,19 @@ class Usuario extends Modelo
     {
         $this->db->beginTransaction();
         try {
+            // El anfitrión también es un participante de cada uno de sus grupos: se actualiza su correo.
+            $this->db->prepare(
+                'UPDATE participantes SET correo = :nuevo
+                 WHERE correo = (SELECT correo FROM usuarios WHERE id_usuario = :u1)
+                   AND id_grupo IN (SELECT id_grupo FROM grupos WHERE id_usuario = :u2)'
+            )->execute(['nuevo' => $correo, 'u1' => $idUsuario, 'u2' => $idUsuario]);
             $this->db->prepare('UPDATE usuarios SET correo = :correo WHERE id_usuario = :id')
-                     ->execute(['correo' => $correo, 'id' => $idUsuario]);
+                ->execute(['correo' => $correo, 'id' => $idUsuario]);
             if ($passwordHash !== null) {
                 $this->db->prepare('UPDATE usuarios SET password_hash = :hash WHERE id_usuario = :id')
-                         ->execute(['hash' => $passwordHash, 'id' => $idUsuario]);
+                    ->execute(['hash' => $passwordHash, 'id' => $idUsuario]);
                 $this->db->prepare('UPDATE password_resets SET usado = TRUE WHERE id_usuario = :id AND usado = FALSE')
-                         ->execute(['id' => $idUsuario]);
+                    ->execute(['id' => $idUsuario]);
             }
             $this->db->commit();
             return true;

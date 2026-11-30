@@ -19,59 +19,6 @@ class Intercambio extends Modelo
         return $st->fetch() ?: null;
     }
 
-    /**
-     * Crea el intercambio (estado 'activo') y su lista de asistencia en una sola transacción.
-     * $d: fecha_evento (ISO 8601), regla_k, tematica|null, mensaje_personalizado|null,
-     *     direccion_texto|null, url_ubicacion|null, imagen_tarjeta|null (ruta en Storage).
-     * Lanza DomainException si el grupo ya tiene un intercambio activo.
-     */
-    public function crear(int $idGrupo, array $d, array $idsAsisten): int
-    {
-        $this->db->beginTransaction();
-        try {
-            // Bloquea el grupo para que dos peticiones simultáneas no creen dos intercambios activos.
-            $this->db->prepare('SELECT id_grupo FROM grupos WHERE id_grupo = :g FOR UPDATE')->execute(['g' => $idGrupo]);
-
-            $st = $this->db->prepare("SELECT 1 FROM intercambios WHERE id_grupo = :g AND estado = 'activo'");
-            $st->execute(['g' => $idGrupo]);
-            if ($st->fetchColumn()) {
-                throw new DomainException('Este grupo ya tiene un sorteo activo.');
-            }
-
-            $st = $this->db->prepare('SELECT COALESCE(MAX(no_intercambio), 0) + 1 FROM intercambios WHERE id_grupo = :g');
-            $st->execute(['g' => $idGrupo]);
-            $numero = (int) $st->fetchColumn();
-
-            $st = $this->db->prepare(
-                "INSERT INTO intercambios
-                    (id_grupo, no_intercambio, fecha_evento, regla_k, tematica, mensaje_personalizado,
-                     direccion_texto, url_ubicacion, imagen_tarjeta, estado)
-                 VALUES (:g, :no, :fecha, :k, :tema, :msg, :dir, :url, :img, 'activo')
-                 RETURNING id_intercambio"
-            );
-            $st->execute([
-                'g'     => $idGrupo,
-                'no'    => $numero,
-                'fecha' => $d['fecha_evento'],
-                'k'     => $d['regla_k'],
-                'tema'  => $d['tematica'],
-                'msg'   => $d['mensaje_personalizado'],
-                'dir'   => $d['direccion_texto'],
-                'url'   => $d['url_ubicacion'],
-                'img'   => $d['imagen_tarjeta'],
-            ]);
-            $idIntercambio = (int) $st->fetchColumn();
-
-            (new Asistencia())->registrarLista($idIntercambio, $idGrupo, $idsAsisten);
-
-            $this->db->commit();
-            return $idIntercambio;
-        } catch (Throwable $e) {
-            $this->db->rollBack();
-            throw $e;
-        }
-    }
-
     public function reprogramar(int $idIntercambio, string $fechaIso): void
     {
         $st = $this->db->prepare('UPDATE intercambios SET fecha_evento = :f WHERE id_intercambio = :i');

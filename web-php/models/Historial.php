@@ -5,8 +5,18 @@
 class Historial extends Modelo
 {
     private const MESES = [
-        1 => 'enero', 2 => 'febrero', 3 => 'marzo', 4 => 'abril', 5 => 'mayo', 6 => 'junio',
-        7 => 'julio', 8 => 'agosto', 9 => 'septiembre', 10 => 'octubre', 11 => 'noviembre', 12 => 'diciembre',
+        1 => 'enero',
+        2 => 'febrero',
+        3 => 'marzo',
+        4 => 'abril',
+        5 => 'mayo',
+        6 => 'junio',
+        7 => 'julio',
+        8 => 'agosto',
+        9 => 'septiembre',
+        10 => 'octubre',
+        11 => 'noviembre',
+        12 => 'diciembre',
     ];
 
     // Número que le toca al siguiente sorteo del grupo: 1, 2, 3...
@@ -19,14 +29,14 @@ class Historial extends Modelo
         return (int)$stmt->fetchColumn();
     }
 
-        // Cuántos sorteos se han hecho en el grupo (activos y finalizados). Sirve para el máximo de K.
+    // Cuántos sorteos se han hecho en el grupo (activos y finalizados). Sirve para el máximo de K.
     public function totalEdiciones(int $idGrupo): int
     {
         $stmt = $this->db->prepare('SELECT COUNT(*) FROM intercambios WHERE id_grupo = :grupo');
         $stmt->execute(['grupo' => $idGrupo]);
         return (int)$stmt->fetchColumn();
     }
-    
+
     // Cuantas veces cada persona le ha regalado a cada otra, en todas las ediciones del grupo
     // Devuelve [['emisor' => int, 'receptor' => int, 'veces' => int], ...]. Lo usa ValidadorK
     public function paresDelGrupo(int $idGrupo): array
@@ -77,7 +87,7 @@ class Historial extends Modelo
         $stmt = $this->db->prepare(
             "SELECT i.id_intercambio, i.tematica, i.fecha_evento,
                     COALESCE(i.regla_k, 0) AS regla_k,
-                    (i.estado = 'activo' AND i.fecha_evento > NOW()) AS bloqueada,
+                                        (i.estado = 'activo') AS bloqueada,
                     (SELECT COUNT(*) FROM historial h
                       WHERE h.id_intercambio = i.id_intercambio) AS num_participantes
              FROM intercambios i
@@ -93,12 +103,12 @@ class Historial extends Modelo
             $bloqueada = (bool)$f['bloqueada'];
             $ediciones[$id] = [
                 'id_intercambio'    => $id,
-                'tematica'          => $f['tematica'],
-                'fecha_texto'       => $this->fechaTexto($f['fecha_evento']),
-                'regla_k'           => (int)$f['regla_k'],
+                'tematica' => $f['tematica'],
+                'fecha_texto' => $this->fechaTexto($f['fecha_evento']),
+                'regla_k' => (int)$f['regla_k'],
                 'num_participantes' => (int)$f['num_participantes'],
-                'bloqueada'         => $bloqueada,
-                'asignaciones'      => [],
+                'bloqueada' => $bloqueada,
+                'asignaciones' => [],
             ];
             if (!$bloqueada) {
                 $abiertas[] = $id;

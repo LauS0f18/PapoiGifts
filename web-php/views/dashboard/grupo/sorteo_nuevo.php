@@ -80,7 +80,8 @@ $k_max = SorteoService::kMaximo((int)$sorteos_previos, $confirmados);
                 id="fecha_evento"
                 name="fecha_evento"
                 class="field-control"
-                value="2026-12-14T17:00">
+                value="2026-12-14T17:00"
+                min="<?= (new DateTimeImmutable('now', FormatoFecha::zona()))->format('Y-m-d') ?>T00:00">
         </div>
 
         <div class="field-group">

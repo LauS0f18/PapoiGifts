@@ -20,7 +20,7 @@ Session::iniciar();
 $router = new Router();
 
 // Cada archivo de rutas recibe $router y registra sus rutas.
-foreach (['auth', 'grupos', 'api', 'correos', 'participantes', 'publico', 'preview' /*'intercambios'*/] as $modulo) {
+foreach (['auth', 'grupos', 'api', 'correos', 'participantes', 'publico', 'preview', 'intercambios'] as $modulo) {
     require BASE_PATH . "/routes/$modulo.php";
 }
 
