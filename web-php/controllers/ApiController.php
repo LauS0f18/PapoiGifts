@@ -80,7 +80,7 @@ class ApiController extends Controller
                 'mensaje_personalizado' => $this->opcional($post['mensaje_personalizado'] ?? ''),
                 'direccion_texto' => $this->opcional($post['direccion_texto'] ?? ''),
                 'url_ubicacion' => $this->opcional($post['url_ubicacion'] ?? ''),
-                'imagen_tarjeta' => $rutaImagen,   // TODO: StorageService (Montserrat)
+                'imagen_tarjeta' => $rutaImagen,  
             ]
         );
 

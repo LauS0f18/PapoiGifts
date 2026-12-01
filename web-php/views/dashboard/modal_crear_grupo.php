@@ -58,26 +58,26 @@ $nombre_grupo_old = $nombre_grupo_old ?? '';
                         </div>
 
                         <button type="button" class="btn-icon-remove" aria-label="Eliminar integrante">
-                            <span class="icon-trash" aria-hidden="true"></span>
+                            <i class="bi bi-trash" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
 
                 <button type="button" class="btn-link-add" id="btn-agregar-integrante">
-                    <span class="icon-plus" aria-hidden="true"></span>
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
                     <span>Agregar integrante</span>
                 </button>
             </div>
 
             <div class="info-banner" role="note">
-                <span class="icon-mail" aria-hidden="true"></span>
+                <i class="bi bi-envelope" aria-hidden="true"></i>
                 <p>Cada integrante recibirá una invitación para confirmar su participación</p>
             </div>
 
             <div class="modal-actions">
                 <button type="button" class="btn-cancel" id="btn-cancelar-modal-grupo">Cancelar</button>
                 <button type="submit" class="btn-primary">
-                    <span class="icon-send" aria-hidden="true"></span>
+                    <i class="bi bi-envelope-fill" aria-hidden="true"></i>
                     <span>Guardar y enviar confirmaciones</span>
                 </button>
             </div>

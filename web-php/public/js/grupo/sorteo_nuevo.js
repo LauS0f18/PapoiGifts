@@ -82,7 +82,7 @@
 
     function datos() {
         var fd = new FormData(form);
-        fd.delete('imagen_tarjeta');   // TODO: la imagen se subirá cuando exista StorageService
+        fd.delete('imagen_tarjeta');
         return fd;
     }
 

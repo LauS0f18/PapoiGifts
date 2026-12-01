@@ -21,8 +21,20 @@ class Intercambio extends Modelo
 
     public function reprogramar(int $idIntercambio, string $fechaIso): void
     {
-        $st = $this->db->prepare('UPDATE intercambios SET fecha_evento = :f WHERE id_intercambio = :i');
+        $st = $this->db->prepare('UPDATE intercambios SET fecha_evento = :f, reprogramado = TRUE WHERE id_intercambio = :i');
         $st->execute(['f' => $fechaIso, 'i' => $idIntercambio]);
+    }
+
+    // Pasa a 'finalizado' los sorteos activos cuyo día ya terminó (zona horaria de la app).
+    public function finalizarVencidos(): void
+    {
+        $st = $this->db->prepare(
+            "UPDATE intercambios SET estado = 'finalizado'
+             WHERE estado = 'activo'
+               AND (fecha_evento AT TIME ZONE :tz1)::date < (NOW() AT TIME ZONE :tz2)::date"
+        );
+        $zona = date_default_timezone_get();
+        $st->execute(['tz1' => $zona, 'tz2' => $zona]);
     }
 
     // Tabla "Seguimiento de envíos" del sorteo activo: envio = 'enviado' | 'pendiente'.

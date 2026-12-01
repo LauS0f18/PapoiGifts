@@ -21,7 +21,6 @@ class Asistencia extends Modelo
     }
 
     // Registra a todos los participantes activos del grupo: asiste = TRUE solo para los elegidos.
-    // Se llama dentro de la transacción de Intercambio::crear().
     public function registrarLista(int $idIntercambio, int $idGrupo, array $idsAsisten): void
     {
         $lista = '{' . implode(',', array_map('intval', $idsAsisten)) . '}';

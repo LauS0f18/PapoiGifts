@@ -18,6 +18,7 @@ class GrupoController extends Controller
     private function mostrarIndex(?string $error_grupo = null, string $nombre_grupo_old = ''): void
     {
         $nombre_usuario = $_SESSION['nombre'] ?? '';
+        (new Intercambio())->finalizarVencidos();
         $grupos         = (new Grupo())->delUsuario((int)$_SESSION['id_usuario']);
         $csrf_token     = Session::tokenCsrf();
 
@@ -39,6 +40,7 @@ class GrupoController extends Controller
     private function mostrarGrupo(int $id, ?string $error_editar = null, string $nombre_old = ''): void
     {
         $modelo = new Grupo();
+        (new Intercambio())->finalizarVencidos();
         $grupo  = $modelo->buscar($id, (int)$_SESSION['id_usuario']);
         if (!$grupo) {
             http_response_code(404);
@@ -48,7 +50,7 @@ class GrupoController extends Controller
         $participantes = $modelo->participantes($id);
         $csrf_token    = Session::tokenCsrf();
 
-                $intercambio = ['fecha_texto' => '', 'hora_texto' => '', 'fecha_input' => ''];
+        $intercambio = ['fecha_texto' => '', 'hora_texto' => '', 'fecha_input' => ''];
         $seguimiento = [];
         $modeloIntercambio = new Intercambio();
         $activoActual = $modeloIntercambio->activoDeGrupo($id);
@@ -72,7 +74,7 @@ class GrupoController extends Controller
             'seguimiento',
             'ediciones',
             'error_editar',
-            'nombre_old', 
+            'nombre_old',
             'sorteos_previos'
         ));
     }
@@ -137,7 +139,7 @@ class GrupoController extends Controller
             return;
         }
 
-                // Invitación de confirmación a cada invitado (el anfitrión ya entra confirmado).
+        // Invitación de confirmación a cada invitado (el anfitrión ya entra confirmado).
         set_time_limit(120);
         $correos   = new CorreoService();
         $porCorreo = [];
@@ -174,9 +176,9 @@ class GrupoController extends Controller
             exit('Grupo no encontrado');
         }
 
-                $v = new Validator(['nombre_grupo' => $nombre]);
+        $v = new Validator(['nombre_grupo' => $nombre]);
         $v->requerido('nombre_grupo', 'Escribe un nombre para el grupo.')
-          ->longitudMax('nombre_grupo', 100);
+            ->longitudMax('nombre_grupo', 100);
         $error = $v->primerError();
 
         if (!$error && $modelo->existeNombre($idUsuario, $nombre, (int)$id)) {

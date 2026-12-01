@@ -55,7 +55,7 @@ class CorreoController extends Controller
         $idGrupo = (int) $id;
         $idPart  = (int) $pid;
         $idUser  = (int) $_SESSION['id_usuario'];
-        $volver  = "/grupos/$idGrupo";
+        $volver  = "/grupos/$idGrupo" . (($_POST['tab'] ?? '') === 'sorteo-activo' ? '#panel-sorteo-activo' : '');
 
         if (!$this->intercambios->grupoDelUsuario($idGrupo, $idUser)) {
             http_response_code(404);
@@ -63,7 +63,7 @@ class CorreoController extends Controller
             return;
         }
         if (!Session::validarCsrf($_POST['csrf_token'] ?? null)) {
-            $_SESSION['flash'] = ['tipo' => 'error', 'mensaje' => 'Tu sesión expiró. Intenta de nuevo.'];
+            $_SESSION['flash_participantes'] = ['tipo' => 'error', 'mensaje' => 'Tu sesión expiró. Intenta de nuevo.'];
             $this->redirigir($volver);
         }
 
@@ -80,7 +80,7 @@ class CorreoController extends Controller
             $ok = false;
         }
 
-        $_SESSION['flash'] = match ($ok) {
+        $_SESSION['flash_participantes'] = match ($ok) {
             true    => ['tipo' => 'ok',    'mensaje' => 'Correo reenviado.'],
             null    => ['tipo' => 'error', 'mensaje' => 'Participante no encontrado.'],
             default => ['tipo' => 'error', 'mensaje' => 'No se pudo enviar el correo. Intenta de nuevo.'],

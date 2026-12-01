@@ -8,11 +8,15 @@
 $titulo       = ($grupo['nombre_grupo'] ?? 'Grupo') . ' - PapoiGift';
 $paginaActiva = 'grupos';
 $estilos      = ['/css/grupo.css'];
-$scripts = ['/js/grupo.js', '/js/sorteo_activo.js', '/js/sorteo_nuevo.js', '/js/vista_previa_correo.js'];
+$scripts = ['/js/grupo/grupo.js', '/js/grupo/sorteo_activo.js', '/js/grupo/sorteo_nuevo.js', '/js/grupo/vista_previa_correo.js', '/js/comun/tabs.js'];
 $e = fn($v) => htmlspecialchars((string)($v ?? ''));
 
 $activo = ($grupo['estado'] ?? '') === 'en_curso';
 $total  = count($participantes ?? []);
+
+// Mensaje de la última acción (se muestra una sola vez, en la pestaña que corresponda).
+$flash = $_SESSION['flash_participantes'] ?? null;
+unset($_SESSION['flash_participantes']);
 
 require __DIR__ . '/../layouts/header.php';
 require __DIR__ . '/../layouts/navbar.php';

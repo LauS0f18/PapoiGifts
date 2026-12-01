@@ -1,114 +1,12 @@
 <?php
-// El autoload de index.php no incluye services/plantillas, por eso se carga aquí.
-require_once BASE_PATH . '/services/plantillas/PlantillaFactory.php';
-// Crear el intercambio de un grupo (con su lista de asistencia e imagen) y reprogramar su fecha.
+// Reprogramar la fecha del sorteo activo de un grupo.
 class IntercambioController extends Controller
 {
     private Intercambio $intercambios;
-    private Asistencia $asistencia;
 
     public function __construct()
     {
         $this->intercambios = new Intercambio();
-        $this->asistencia   = new Asistencia();
-    }
-
-    // POST /grupos/{id}/sorteo  (formulario "Nuevo sorteo")
-    public function crear(string $id): void
-    {
-        $idGrupo   = (int) $id;
-        $idUsuario = $this->usuarioDelGrupo($idGrupo);
-        $volver    = "/grupos/$idGrupo";
-
-        $fallo = function (string $mensaje) use ($volver): void {
-            $_SESSION['flash'] = ['tipo' => 'error', 'mensaje' => $mensaje];
-            $this->redirigir($volver);
-        };
-
-        if (!Session::validarCsrf($_POST['csrf_token'] ?? null)) {
-            $fallo('Tu sesión expiró. Intenta de nuevo.');
-        }
-
-        // --- fecha
-        $fecha = FormatoFecha::desdeFormulario((string) ($_POST['fecha_evento'] ?? ''));
-        if (!$fecha) {
-            $fallo('Elige la fecha y hora del intercambio.');
-        }
-        if ($fecha <= new DateTimeImmutable('now', FormatoFecha::zona())) {
-            $fallo('La fecha del intercambio debe ser futura.');
-        }
-
-        // --- regla K
-        $k = filter_var($_POST['regla_k'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 20]]);
-        if ($k === false) {
-            $fallo('La regla anti-repetición debe ser un número entre 0 y 20.');
-        }
-
-        // --- temática
-        $tematica = (string) ($_POST['tematica'] ?? 'sin_tema');
-        if (!in_array($tematica, PlantillaFactory::TEMATICAS, true)) {
-            $fallo('Elige una temática válida.');
-        }
-
-        // --- textos opcionales
-        $direccion = $this->textoOpcional('direccion_texto', 255);
-        $mensaje   = $this->textoOpcional('mensaje_personalizado', 1000);
-        $mapa      = $this->textoOpcional('url_ubicacion', 500);
-        if ($direccion === false || $mensaje === false || $mapa === false) {
-            $fallo('Alguno de los textos es demasiado largo.');
-        }
-        if ($mapa !== null && !preg_match('#^https?://#i', $mapa)) {
-            $fallo('El enlace del mapa debe empezar con http:// o https://');
-        }
-
-        // --- asistentes: solo participantes confirmados del grupo
-        $asisten = $this->asistencia->confirmadosDelGrupo($idGrupo, (array) ($_POST['participantes'] ?? []));
-        if (count($asisten) < 2) {
-            $fallo('Selecciona al menos 2 participantes confirmados para el sorteo.');
-        }
-
-        if ($this->intercambios->activoDeGrupo($idGrupo)) {
-            $fallo('Este grupo ya tiene un sorteo activo.');
-        }
-
-        // --- imagen (opcional): primero se sube; si la BD falla se borra
-        $ruta    = null;
-        $storage = new StorageService();
-        $archivo = $_FILES['imagen_tarjeta'] ?? null;
-        if ($archivo && ($archivo['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-            try {
-                $ruta = $storage->subirImagen($archivo);
-            } catch (InvalidArgumentException | RuntimeException $e) {
-                $fallo($e->getMessage());
-            }
-        }
-
-        try {
-            $this->intercambios->crear($idGrupo, [
-                'fecha_evento'          => $fecha->format('c'),
-                'regla_k'               => $k,
-                'tematica'              => $tematica === 'sin_tema' ? null : $tematica,
-                'mensaje_personalizado' => $mensaje,
-                'direccion_texto'       => $direccion,
-                'url_ubicacion'         => $mapa,
-                'imagen_tarjeta'        => $ruta,
-            ], $asisten);
-        } catch (Throwable $e) {
-            if ($ruta) {
-                try { $storage->eliminar($ruta); } catch (Throwable) {}
-            }
-            if (!$e instanceof DomainException) {
-                error_log('IntercambioController::crear: ' . $e->getMessage());
-            }
-            $fallo($e instanceof DomainException ? $e->getMessage() : 'No se pudo crear el intercambio. Intenta de nuevo.');
-        }
-
-        // TODO(sorteo): aquí se conecta el módulo de sorteo. Con el id del intercambio recién creado:
-        //   1) generar las asignaciones (AlgoritmoSorteo / SorteoService) y guardarlas en historial;
-        //   2) por cada asignación, CorreoService::enviarAsignacion($intercambio, $grupo, $asignacion).
-
-        $_SESSION['flash'] = ['tipo' => 'ok', 'mensaje' => 'Intercambio creado.'];
-        $this->redirigir($volver);
     }
 
     // POST /grupos/{id}/intercambio/reprogramar  (modal "Reprogramar fecha")
@@ -144,10 +42,51 @@ class IntercambioController extends Controller
         }
 
         $this->intercambios->reprogramar((int) $activo['id_intercambio'], $fecha->format('c'));
-        $responder(true, 'Fecha reprogramada.', [
-            'fecha_texto' => FormatoFecha::texto($fecha),
-            'hora_texto'  => FormatoFecha::hora($fecha),
+
+        // Se vuelve a leer: $activo es anterior al cambio y no trae la fecha nueva ni reprogramado.
+        $activo = $this->intercambios->activoDeGrupo($idGrupo);
+        $grupo  = (new Grupo())->buscar($idGrupo, $idUsuario);
+
+        // Reenvío automático a todos los participantes del sorteo.
+        set_time_limit(120);
+        $correos  = new CorreoService();
+        $enviados = 0;
+        $fallidos = 0;
+        foreach ($this->intercambios->seguimientoEnvios((int) $activo['id_intercambio']) as $fila) {
+            $asig = $this->intercambios->asignacion((int) $activo['id_intercambio'], (int) $fila['id_participante']);
+            try {
+                if ($asig && $correos->enviarAsignacion($activo, $grupo, $asig)) {
+                    $enviados++;
+                } else {
+                    $fallidos++;
+                }
+            } catch (Throwable $e) {
+                error_log('Reprogramar: error al enviar correo: ' . $e->getMessage());
+                $fallidos++;
+            }
+        }
+
+        $mensaje = $fallidos === 0
+            ? "Fecha reprogramada. Se reenviaron $enviados correos."
+            : "Fecha reprogramada. $enviados correos enviados y $fallidos fallaron; reenvíalos desde el seguimiento.";
+        $responder(true, $mensaje, [
+            'fecha_texto'      => FormatoFecha::texto($fecha),
+            'hora_texto'       => FormatoFecha::hora($fecha),
+            'correos_fallidos' => $fallidos,
         ]);
+    }
+
+
+    // Pasa a 'finalizado' los sorteos activos cuyo día ya terminó (zona horaria de la app).
+    public function finalizarVencidos(): void
+    {
+        $st = $this->db->prepare(
+            "UPDATE intercambios SET estado = 'finalizado'
+             WHERE estado = 'activo'
+               AND (fecha_evento AT TIME ZONE :tz1)::date < (NOW() AT TIME ZONE :tz2)::date"
+        );
+        $zona = date_default_timezone_get();
+        $st->execute(['tz1' => $zona, 'tz2' => $zona]);
     }
 
     // ------------------------------------------------------------------ auxiliares
@@ -163,15 +102,5 @@ class IntercambioController extends Controller
             exit;
         }
         return $idUsuario;
-    }
-
-    // null si viene vacío, false si pasa del máximo, o el texto limpio.
-    private function textoOpcional(string $campo, int $max): string|false|null
-    {
-        $t = trim((string) ($_POST[$campo] ?? ''));
-        if ($t === '') {
-            return null;
-        }
-        return mb_strlen($t) > $max ? false : $t;
     }
 }

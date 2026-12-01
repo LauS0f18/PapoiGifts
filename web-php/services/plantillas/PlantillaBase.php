@@ -8,8 +8,8 @@ abstract class PlantillaBase
 {
     // Logo del encabezado (archivo dentro de public/img/).
     // Cuando se suba el logo blanco: cambiar LOGO_ARCHIVO por su nombre y LOGO_SOBRE_BLANCO a false.
-    private const LOGO_ARCHIVO     = 'logo_horizontal.png';
-    private const LOGO_SOBRE_BLANCO = true;
+    private const LOGO_ARCHIVO     = 'logo_horizontal_blanco.png';
+    private const LOGO_SOBRE_BLANCO = false;
 
     // Colores comunes (paleta de la app). Los colores de cada temática se definen en tema().
     private const TEXTO_PRINCIPAL   = '#3D1A10';
@@ -29,7 +29,10 @@ abstract class PlantillaBase
 
     public function asuntoAsignacion(array $d): string
     {
-        return 'Ya tienes a quién sorprender en ' . ($d['nombre_grupo'] ?? 'tu grupo');
+        $grupo = $d['nombre_grupo'] ?? 'tu grupo';
+        return !empty($d['reprogramado'])
+            ? 'La fecha cambió: ' . $grupo
+            : 'Ya tienes a quién sorprender en ' . $grupo;
     }
 
     // Correo de confirmación de participación (lleva el botón con el enlace con token).
@@ -60,6 +63,22 @@ abstract class PlantillaBase
         return $this->marco($d, $contenido);
     }
 
+    public function asuntoVerificacion(): string
+    {
+        return 'Confirma tu correo en PapoiGift';
+    }
+
+    // Correo para confirmar la cuenta de un organizador nuevo.
+    public function htmlVerificacion(array $d): string
+    {
+        $t = $this->tema();
+        $contenido = '<p style="margin:0 0 14px;font-size:18px;">' . $this->e($t['saludo']) . ' <strong>' . $this->e($d['nombre'] ?? '') . '</strong>,</p>'
+            . '<p style="margin:0 0 14px;font-size:18px;">Gracias por registrarte en PapoiGift. Confirma tu correo para activar tu cuenta.</p>'
+            . $this->boton($d['enlace_confirmacion'] ?? '', 'Confirmar mi correo', self::BOTON_PRIMARIO)
+            . '<p style="margin:18px 0 0;font-size:14px;color:' . self::TEXTO_SECUNDARIO . ';">El enlace vence en 24 horas. Si no creaste esta cuenta, ignora este correo.</p>';
+        return $this->marco($d, $contenido);
+    }
+
     // ------------------------------------------------------------------ piezas de HTML
 
     private function marco(array $d, string $contenido): string
@@ -70,13 +89,13 @@ abstract class PlantillaBase
         $imagen = $this->urlSegura($d['imagen_url'] ?? '');
         $imgHtml = $imagen !== ''
             ? '<div style="margin:24px 0 0;text-align:center;"><img src="' . $this->e($imagen) . '" alt="" width="504" data-imagen-tarjeta '
-              . 'style="display:block;width:100%;max-width:504px;height:auto;border-radius:12px;margin:0 auto;border:0;"></div>'
+            . 'style="display:block;width:100%;max-width:504px;height:auto;border-radius:12px;margin:0 auto;border:0;"></div>'
             : '';
 
         $mensaje = trim((string) ($d['mensaje'] ?? ''));
         $msgHtml = $mensaje !== ''
             ? '<p style="margin:20px 0 0;padding:14px 16px;background:#ffffff;border:1px solid ' . self::BORDE_SUTIL . ';border-top:3px solid ' . $t['color'] . ';border-radius:10px;'
-              . 'font-style:italic;font-size:17px;text-align:center;">' . nl2br($this->e($mensaje)) . '</p>'
+            . 'font-style:italic;font-size:17px;text-align:center;">' . nl2br($this->e($mensaje)) . '</p>'
             : '';
 
         return '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>'
@@ -95,13 +114,13 @@ abstract class PlantillaBase
     private function logo(): string
     {
         $img = '<img src="' . $this->e(CorreoService::urlBase() . '/img/' . self::LOGO_ARCHIVO) . '" alt="PapoiGift" width="180" '
-             . 'style="display:block;width:180px;max-width:100%;height:auto;margin:0 auto;border:0;">';
+            . 'style="display:block;width:180px;max-width:100%;height:auto;margin:0 auto;border:0;">';
         if (!self::LOGO_SOBRE_BLANCO) {
             return $img;
         }
         // Provisional: el logo actual es oscuro, así que va sobre una cajita blanca para que se lea.
         return '<table role="presentation" cellpadding="0" cellspacing="0" align="center"><tr>'
-             . '<td style="background:#ffffff;border-radius:12px;padding:10px 18px;">' . $img . '</td></tr></table>';
+            . '<td style="background:#ffffff;border-radius:12px;padding:10px 18px;">' . $img . '</td></tr></table>';
     }
 
     // Banner decorativo de la temática (public/img/correos/).

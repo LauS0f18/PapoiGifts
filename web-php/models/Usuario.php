@@ -5,7 +5,7 @@ class Usuario extends Modelo
     public function buscarPorCorreo(string $correo): ?array
     {
         $st = $this->db->prepare(
-            'SELECT id_usuario, nombre, correo, password_hash FROM usuarios WHERE correo = :correo'
+                        'SELECT id_usuario, nombre, correo, password_hash, correo_verificado FROM usuarios WHERE correo = :correo'
         );
         $st->execute(['correo' => $correo]);
         return $st->fetch() ?: null;
@@ -114,4 +114,32 @@ class Usuario extends Modelo
             throw $e;
         }
     }
+
+        // Guarda el hash del token de verificación (vigencia 24 h).
+    // Devuelve false si ya se envió uno hace menos de 2 minutos o si la cuenta ya está verificada.
+    public function guardarTokenVerificacion(int $idUsuario, string $tokenHash): bool
+    {
+        $st = $this->db->prepare(
+            "UPDATE usuarios
+             SET token_verificacion = :hash, token_verificacion_expira = NOW() + INTERVAL '24 hours'
+             WHERE id_usuario = :id AND correo_verificado = FALSE
+               AND (token_verificacion_expira IS NULL
+                    OR token_verificacion_expira < NOW() + INTERVAL '23 hours 58 minutes')"
+        );
+        $st->execute(['hash' => $tokenHash, 'id' => $idUsuario]);
+        return $st->rowCount() > 0;
+    }
+
+    // Marca el correo como verificado si el token es válido y no venció.
+    public function verificarCorreo(string $tokenHash): bool
+    {
+        $st = $this->db->prepare(
+            'UPDATE usuarios
+             SET correo_verificado = TRUE, token_verificacion = NULL, token_verificacion_expira = NULL
+             WHERE token_verificacion = :hash AND token_verificacion_expira > NOW()'
+        );
+        $st->execute(['hash' => $tokenHash]);
+        return $st->rowCount() > 0;
+    }
+    
 }

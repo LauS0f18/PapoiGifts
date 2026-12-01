@@ -13,6 +13,9 @@
 $seguimiento = $seguimiento ?? [];
 ?>
 <div class="tab-content tab-sorteo-activo">
+    <?php if (!empty($flash)): ?>
+        <div class="<?= $flash['tipo'] === 'ok' ? 'alert-success' : 'alert-error' ?>" role="status"><?= $e($flash['mensaje']) ?></div>
+    <?php endif; ?>
     <div class="spoiler-banner" role="status">
         <span class="spoiler-lock-icon" aria-hidden="true"></span>
         <div class="spoiler-banner-text">
@@ -65,6 +68,7 @@ $seguimiento = $seguimiento ?? [];
                             <td>
                                 <form action="/grupos/<?= (int)$grupo['id_grupo'] ?>/participantes/<?= (int)$s['id_participante'] ?>/reenviar" method="POST">
                                     <input type="hidden" name="csrf_token" value="<?= $e($csrf_token) ?>">
+                                    <input type="hidden" name="tab" value="sorteo-activo">
                                     <button type="submit" class="resend-mail-btn">
                                         <i class="bi bi-envelope-arrow-up" aria-hidden="true"></i>
                                         <span>Reenviar correo</span>

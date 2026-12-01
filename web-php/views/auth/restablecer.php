@@ -15,7 +15,7 @@ require __DIR__ . '/../layouts/logo.php';
                     <h1>¡Listo!</h1>
                 </div>
                 <div class="alert-success" role="status"><?= htmlspecialchars($exito) ?></div>
-                <a href="/login" class="submit-btn register-submit-btn" style="text-align:center; text-decoration:none;">Iniciar sesión</a>
+                <a href="/login" class="btn-primary btn-block">Iniciar sesión</a>
             </div>
         <?php elseif (!empty($token_invalido)): ?>
             <div class="login-form forgot-form">
@@ -23,7 +23,7 @@ require __DIR__ . '/../layouts/logo.php';
                     <h1>Enlace no válido</h1>
                     <p>Este enlace ya se usó o venció.<br>Solicita uno nuevo para continuar.</p>
                 </div>
-                <a href="/recuperar-password" class="submit-btn register-submit-btn" style="text-align:center; text-decoration:none;">Solicitar otro enlace</a>
+                <a href="/recuperar-password" class="btn-primary btn-block">Solicitar otro enlace</a>
                 <a href="/login" class="back-btn">Volver a Iniciar Sesión</a>
             </div>
         <?php else: ?>
@@ -53,7 +53,7 @@ require __DIR__ . '/../layouts/logo.php';
                            placeholder="Repite la contraseña" required minlength="8" autocomplete="new-password">
                 </div>
 
-                <button type="submit" class="submit-btn register-submit-btn">Guardar contraseña</button>
+                <button type="submit" class="btn-primary btn-block">Guardar contraseña</button>
                 <a href="/login" class="back-btn">Volver a Iniciar Sesión</a>
             </form>
         <?php endif; ?>
@@ -61,6 +61,6 @@ require __DIR__ . '/../layouts/logo.php';
     </div>
 </main>
 <?php
-$scripts = ['/js/restablecer.js'];
+$scripts = ['/js/auth/restablecer.js'];
 require __DIR__ . '/../layouts/footer.php';
 ?>

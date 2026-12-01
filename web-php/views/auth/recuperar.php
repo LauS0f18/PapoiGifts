@@ -48,7 +48,7 @@ require __DIR__ . '/../layouts/logo.php';
             </div>
 
             <!-- Botón de Envío Principal -->
-            <button type="submit" class="submit-btn register-submit-btn">Enviar enlace de recuperación</button>
+            <button type="submit" class="btn-primary btn-block">Enviar enlace de recuperación</button>
 
             <!-- Botón para volver al login -->
             <a href="/login" class="back-btn">Volver a Iniciar Sesión</a>

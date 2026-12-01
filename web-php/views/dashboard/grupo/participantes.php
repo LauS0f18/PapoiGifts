@@ -5,14 +5,14 @@
 //   $participantes (array)  id_participante, nombre, correo, estado ('confirmado'|'pendiente')
 //   $csrf_token (string), $activo (bool: sorteo en curso), $e (closure para escapar texto)
 // La lógica está en ParticipanteController; el comportamiento (buscador, modales) en js/participantes.js.
-$scripts[] = '/js/participantes.js';
+$scripts[] = '/js/grupo/participantes.js';
 
 $idGrupo = (int) $grupo['id_grupo'];
 $limite  = Participante::LIMITE_POR_GRUPO;
 $total   = count($participantes ?? []);
 $lleno   = $total >= $limite;
 
-// Mensaje de la última acción (se muestra una sola vez).
+// Mensaje de la última accion (se muestra una sola vez).
 $flash = $_SESSION['flash_participantes'] ?? null;
 unset($_SESSION['flash_participantes']);
 ?>
@@ -27,7 +27,9 @@ unset($_SESSION['flash_participantes']);
   <div class="group-toolbar">
     <label class="search-box" for="buscar-participante">
       <input id="buscar-participante" type="search" placeholder="Buscar participante" aria-label="Buscar participante" autocomplete="off">
-      <i class="bi bi-search search-icon" aria-hidden="true"></i>
+      <button type="button" class="search-icon" id="btn-buscar" aria-label="Buscar">
+        <i class="bi bi-search" aria-hidden="true"></i>
+      </button>
     </label>
 
     <button type="button" class="btn-primary" id="btn-agregar-participante" data-part-crear
@@ -78,7 +80,7 @@ unset($_SESSION['flash_participantes']);
                   <input type="hidden" name="csrf_token" value="<?= $e($csrf_token) ?>">
                   <button type="submit" class="action-icon" aria-label="Reenviar invitación a <?= $e($p['nombre']) ?>"
                     title="<?= $conf ? 'Ya confirmó su participación' : 'Reenviar invitación' ?>" <?= $conf ? 'disabled' : '' ?>>
-                    
+
                     <i class="bi bi-envelope" aria-hidden="true"></i>
                   </button>
                 </form>

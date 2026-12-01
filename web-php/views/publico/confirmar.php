@@ -9,7 +9,7 @@
 // muestra el mensaje de $error, sin botón de confirmar.
 $titulo  = 'Confirmar participación - PapoiGift';
 $estilos = ['/css/publico.css'];
-$scripts = ['/js/confirmar.js'];
+$scripts = ['/js/comun/confirmar.js'];
 $hayParticipante = !empty($nombre_participante);
 require __DIR__ . '/../layouts/header.php';
 require __DIR__ . '/../layouts/logo.php';

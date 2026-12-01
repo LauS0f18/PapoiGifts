@@ -64,7 +64,10 @@ class AuthController extends Controller
         $correo   = $this->normalizarCorreo($_POST['correo'] ?? '');
         $password = (string) ($_POST['password'] ?? '');
         $fallo    = fn(string $e) => $this->vista('auth/acceso', [
-            'csrf_token' => Session::tokenCsrf(), 'modo' => 'login', 'error' => $e, 'correo' => $correo,
+            'csrf_token' => Session::tokenCsrf(),
+            'modo' => 'login',
+            'error' => $e,
+            'correo' => $correo,
         ]);
 
         if (!$this->csrfValido()) {
@@ -86,6 +89,12 @@ class AuthController extends Controller
             return;
         }
 
+        if (!$usuario['correo_verificado']) {
+            $this->enviarVerificacion((int) $usuario['id_usuario'], $usuario['nombre'], $usuario['correo']);
+            $fallo('Aún no confirmas tu correo. Revisa tu bandeja (y spam): te enviamos un enlace. Si no llega, espera 2 minutos e inicia sesión de nuevo.');
+            return;
+        }
+
         if (password_needs_rehash($hash, PASSWORD_DEFAULT)) {
             $this->usuarios->actualizarPassword((int) $usuario['id_usuario'], password_hash($password, PASSWORD_DEFAULT));
         }
@@ -100,7 +109,11 @@ class AuthController extends Controller
         $correo   = $this->normalizarCorreo($_POST['correo'] ?? '');
         $password = (string) ($_POST['password'] ?? '');
         $fallo    = fn(string $e) => $this->vista('auth/acceso', [
-            'csrf_token' => Session::tokenCsrf(), 'modo' => 'registro', 'error' => $e, 'nombre' => $nombre, 'correo' => $correo,
+            'csrf_token' => Session::tokenCsrf(),
+            'modo' => 'registro',
+            'error' => $e,
+            'nombre' => $nombre,
+            'correo' => $correo,
         ]);
 
         if (!$this->csrfValido()) {
@@ -126,8 +139,13 @@ class AuthController extends Controller
             return;
         }
 
-        $this->iniciarSesion($id, $nombre, $correo);
-        $this->redirigir('/grupos');
+        $this->enviarVerificacion($id, $nombre, $correo);
+        $this->vista('auth/acceso', [
+            'csrf_token' => Session::tokenCsrf(),
+            'modo' => 'login',
+            'correo' => $correo,
+            'mensaje' => 'Te enviamos un correo para confirmar tu cuenta. Ábrelo y después inicia sesión.',
+        ]);
     }
 
     // POST /recuperar-password
@@ -167,7 +185,10 @@ class AuthController extends Controller
         $password  = (string) ($_POST['password'] ?? '');
         $confirmar = (string) ($_POST['password_confirmar'] ?? '');
         $fallo     = fn(string $e) => $this->vista('auth/restablecer', [
-            'csrf_token' => Session::tokenCsrf(), 'token' => $token, 'token_invalido' => false, 'error' => $e,
+            'csrf_token' => Session::tokenCsrf(),
+            'token' => $token,
+            'token_invalido' => false,
+            'error' => $e,
         ]);
 
         if (!$this->csrfValido()) {
@@ -190,7 +211,9 @@ class AuthController extends Controller
         }
 
         $this->vista('auth/restablecer', [
-            'csrf_token' => Session::tokenCsrf(), 'token' => $token, 'token_invalido' => false,
+            'csrf_token' => Session::tokenCsrf(),
+            'token' => $token,
+            'token_invalido' => false,
             'exito' => 'Contraseña actualizada. Ya puedes iniciar sesión.',
         ]);
     }
@@ -199,6 +222,38 @@ class AuthController extends Controller
     {
         Session::logout();
         $this->redirigir('/login');
+    }
+
+    // GET /verificar/{token}
+    public function verificar(string $token): void
+    {
+        $datos = ['csrf_token' => Session::tokenCsrf(), 'modo' => 'login'];
+        if ($this->usuarios->verificarCorreo(PasswordReset::hashToken($token))) {
+            $datos['mensaje'] = 'Correo confirmado. Ya puedes iniciar sesión.';
+        } else {
+            $datos['error'] = 'El enlace no es válido o ya venció. Inicia sesión para recibir uno nuevo.';
+        }
+        $this->vista('auth/acceso', $datos);
+    }
+
+    // Genera el token, lo guarda y envía el correo con el enlace /verificar/{token}.
+    private function enviarVerificacion(int $id, string $nombre, string $correo): bool
+    {
+        $token = bin2hex(random_bytes(32));
+        if (!$this->usuarios->guardarTokenVerificacion($id, PasswordReset::hashToken($token))) {
+            return false; // ya se envió uno hace menos de 2 minutos
+        }
+        $base = rtrim((string) getenv('APP_URL'), '/') ?: $this->urlBase();
+
+        require_once BASE_PATH . '/services/plantillas/PlantillaFactory.php';
+        $plantilla = PlantillaFactory::crear(null); // plantilla genérica
+        $datos     = ['nombre' => $nombre, 'enlace_confirmacion' => "$base/verificar/$token"];
+
+        $ok = (new MailService())->enviar($correo, $nombre, $plantilla->asuntoVerificacion(), $plantilla->htmlVerificacion($datos));
+        if (!$ok) {
+            error_log("AuthController: no se pudo enviar la verificación a $correo");
+        }
+        return $ok;
     }
 
     // ---------------------------------------------------------------- cuenta (menú del usuario, responden JSON)
@@ -378,7 +433,7 @@ class AuthController extends Controller
     private function urlBase(): string
     {
         $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-              || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+            || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
         return ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
     }
 }

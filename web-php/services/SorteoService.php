@@ -12,6 +12,12 @@ class SorteoService
         'sin_tema'   => null,
     ];
 
+    // Texto para mostrar. Si el valor no está en la lista (datos viejos), se muestra tal cual.
+    public static function nombreTematica(?string $t): ?string
+    {
+        return $t === null ? null : (self::TEMATICAS[$t] ?? $t);
+    }
+
     // Valor más alto que puede tener K: el menor entre los sorteos ya hechos y (confirmados - 2).
     // Sin historial solo se permite 0.
     public static function kMaximo(int $sorteosPrevios, int $confirmados): int
@@ -90,11 +96,8 @@ class SorteoService
             $db->prepare('SELECT id_grupo FROM grupos WHERE id_grupo = :grupo FOR UPDATE')
                 ->execute(['grupo' => $idGrupo]);
 
-            // Una edición activa cuya fecha ya pasó se da por terminada
-            $db->prepare(
-                "UPDATE intercambios SET estado = 'finalizado'
-                 WHERE id_grupo = :grupo AND estado = 'activo' AND fecha_evento <= NOW()"
-            )->execute(['grupo' => $idGrupo]);
+            // Los sorteos cuyo día ya pasó se dan por terminados (misma regla que en el dashboard)
+            (new Intercambio())->finalizarVencidos();
 
             $stmt = $db->prepare("SELECT 1 FROM intercambios WHERE id_grupo = :grupo AND estado = 'activo'");
             $stmt->execute(['grupo' => $idGrupo]);

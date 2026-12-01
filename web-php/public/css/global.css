@@ -1,10 +1,9 @@
 /* =====================================================================
    global.css: variables, base, navegación y componentes compartidos
-   (botones, badges, pestañas, campos, alertas, modal).
+   (botones, badges, pestañas, campos, alertas, banners, modal).
    Lo exclusivo de cada pantalla va en su propio CSS.
    ===================================================================== */
 
-/* ---------- Variables ---------- */
 :root {
   --fondo: #f9f1ed;
   --titulos: #35251f;
@@ -23,35 +22,66 @@
   --exito-fondo: #e6f0ea;
   --exito-borde: #b9d2c2;
   --peligro: #8a2f22;
+  --aviso: #c9811a;
+  --check-fondo: #d9e2c0;
+  --fuente-titulos: "Lora", Georgia, serif;
+  --fuente-texto: "DM Sans", sans-serif;
 }
 
-/* ---------- Base ---------- */
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+/* display:flex/grid anula el atributo hidden: este reset lo cubre en todo el sitio */
+[hidden] {
+  display: none !important;
+}
+
 body {
   width: 100%;
   min-height: 100vh;
-  background: var(--fondo);
-  overflow-x: hidden;
-  overflow-y: auto;
-  font-family: "Inter", sans-serif;
   display: flex;
   flex-direction: column;
+  overflow-x: hidden;
+  background: var(--fondo);
+  font-family: "Inter", sans-serif;
 }
 
-/* ---------- Barra superior (con sesión) ---------- */
+html {
+  overscroll-behavior-y: none;
+}
+
+/* Contenedores que usan "Average Sans" (todo lo de dentro la hereda).
+   Lo que debe seguir en Inter lo declara explícitamente (.badge, botones, campos). */
+.hero-panel h1,
+.section-head h2,
+.modal-title,
+.group-title,
+.group-card-title,
+.sorteo-title,
+.historial-title,
+.active-exchange-title,
+.historial-empty-title,
+.historial-edition-title,
+.grupos-vacio {
+  font-family: var(--fuente-titulos);
+  font-weight: 400;
+}
+
+/* ---------- Barra superior ---------- */
 .main-header {
   width: 100%;
   height: 90px;
-  background: var(--blanco);
-  border-bottom: 1px solid var(--borde-tarjeta);
   display: flex;
   align-items: center;
   flex-shrink: 0;
+  background: var(--blanco);
+  border-bottom: 1px solid var(--borde-tarjeta);
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
 
 .brand-logo {
@@ -59,7 +89,6 @@ body {
   align-items: center;
   margin-left: 27px;
 }
-
 .brand-logo img {
   display: block;
   height: 70px;
@@ -67,16 +96,14 @@ body {
 }
 
 .main-nav {
-  margin-left: auto;
-  margin-right: 27px;
+  margin: 0 27px 0 auto;
   display: flex;
   align-items: center;
   gap: 30px;
-  font-family: "Average Sans", sans-serif;
   font-size: 20px;
 }
 
-/* Menú del usuario (usa <details>, no necesita JS) */
+/* Menú del usuario (<details>, sin JS) */
 .user-menu {
   position: relative;
 }
@@ -89,7 +116,6 @@ body {
   color: var(--botones);
   cursor: pointer;
 }
-
 .user-menu summary::-webkit-details-marker {
   display: none;
 }
@@ -97,12 +123,12 @@ body {
 .user-avatar {
   width: 40px;
   height: 40px;
-  border-radius: 50%;
-  background: var(--bordes);
-  color: var(--descripciones);
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: 50%;
+  background: var(--bordes);
+  color: var(--descripciones);
   font-size: 24px;
 }
 
@@ -129,25 +155,22 @@ body {
   border: 0;
   border-radius: 8px;
   background: none;
-  font-family: "Inter", sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  text-align: left;
   color: var(--titulos);
+  font:
+    500 14px "Inter",
+    sans-serif;
+  text-align: left;
   text-decoration: none;
   cursor: pointer;
 }
-
 .user-menu-list a:hover,
 .user-menu-list button:hover {
   background: var(--fondo);
 }
-
 .user-menu-list i {
   font-size: 16px;
   color: var(--descripciones);
 }
-
 .user-menu-list .user-menu-danger,
 .user-menu-list .user-menu-danger i {
   color: var(--peligro);
@@ -159,32 +182,12 @@ body {
   border-top: 1px solid var(--borde-tarjeta);
 }
 
-/* Casilla de confirmación dentro de los modales */
-.check-line {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  color: var(--titulos);
-  font-size: 14px;
-  line-height: 1.4;
-  cursor: pointer;
-}
-
-.check-line input {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  margin-top: 1px;
-  accent-color: var(--botones);
-}
-
-/* ---------- Cabecera con logo centrado (login, registro, públicas) ---------- */
+/* Cabecera con logo centrado (login, registro, públicas) */
 .logo-header {
   display: flex;
   justify-content: center;
   padding: 20px 16px 0;
 }
-
 .logo-img {
   display: block;
   height: 130px;
@@ -192,10 +195,22 @@ body {
   max-width: 100%;
 }
 
+/* Contenedor centrado de login/registro/recuperar y páginas públicas */
+.login-wrapper,
+.publico-wrapper {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px 56px;
+}
+
 /* ---------- Botones ---------- */
 .btn-primary,
 .btn-secondary,
-.btn-cancel
+.btn-cancel,
 .btn-danger,
 .btn-danger-outline {
   display: inline-flex;
@@ -206,47 +221,13 @@ body {
   padding: 0 24px;
   border: none;
   border-radius: 10px;
-  font-family: "Inter", sans-serif;
-  font-size: 14px;
-  font-weight: 600;
+  font:
+    600 14px "Inter",
+    sans-serif;
   text-decoration: none;
   cursor: pointer;
   transition: filter 0.2s ease;
 }
-.btn-cancel {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 50px;
-  padding: 0 24px;
-  border: none;
-  border-radius: 10px;
-  font-family: "Inter", sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: filter 0.2s ease;
-}
-
-.btn-primary {
-  background: var(--botones);
-  color: var(--blanco);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-}
-
-.btn-secondary {
-  background: var(--descripciones);
-  color: var(--caja-de-texto);
-}
-
-.btn-cancel {
-  min-width: 118px;
-  background: var(--bordes);
-  color: var(--titulos);
-}
-
 .btn-primary:hover,
 .btn-secondary:hover,
 .btn-cancel:hover,
@@ -255,27 +236,32 @@ body {
   filter: brightness(0.92);
 }
 
-.btn-block {
-  width: 100%;
+.btn-primary {
+  background: var(--botones);
+  color: var(--blanco);
+}
+.btn-secondary {
+  background: var(--descripciones);
+  color: var(--caja-de-texto);
+}
+.btn-cancel {
+  min-width: 118px;
+  background: var(--bordes);
+  color: var(--titulos);
 }
 .btn-danger {
   background: var(--peligro);
   color: var(--blanco);
 }
-
 .btn-danger-outline {
   background: transparent;
   color: var(--peligro);
   border: 1px solid var(--peligro);
 }
 
-.btn-danger-outline:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  filter: none;
+.btn-block {
+  width: 100%;
 }
-
-/* Versión compacta para botones junto al título */
 .btn-sm {
   min-height: 40px;
   padding: 0 16px;
@@ -284,13 +270,56 @@ body {
 }
 
 .btn-primary:disabled,
-.btn-primary.is-disabled {
-  opacity: 0.7;
+.btn-danger-outline:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
   filter: none;
 }
 
-/* ---------- Badges de estado ---------- */
+/* Texto con sombra sobre fondos de color */
+.btn-primary,
+.badge {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* Botones con aspecto de enlace (sin fondo ni borde) */
+.forgot-link,
+.back-btn,
+.btn-link-add,
+.resend-mail-btn,
+.group-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  color: var(--botones);
+  text-decoration: none;
+  cursor: pointer;
+}
+.forgot-link:hover,
+.group-card-link:hover {
+  text-decoration: underline;
+}
+
+/* Botones de solo icono */
+.btn-icon-remove,
+.btn-icon-edit,
+.action-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--descripciones);
+  cursor: pointer;
+}
+.action-icon:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Badges ---------- */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -298,23 +327,14 @@ body {
   width: 110px;
   height: 22px;
   padding: 0 10px;
-  font-size: 13px;
   border-radius: 20px;
-  font-weight: 600;
   color: var(--blanco);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-}
-
-.badge-lg {
-  min-width: 120px;
-  height: 36px;
-  font-size: 15px;
+  font:
+    600 13px "Inter",
+    sans-serif;
 }
 .badge-sm {
-  min-width: 0;
-  height: 22px;
-  padding: 0 10px;
-  font-size: 13px;
+  width: auto;
 }
 .badge-activo {
   background: var(--activo);
@@ -329,25 +349,23 @@ body {
   flex-wrap: wrap;
   gap: 28px;
   border-bottom: 1px solid var(--bordes);
+  position: relative;
 }
 
 .tab {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 0 10px;
-  margin-bottom: -1px;
+  padding: 0 0 11px;
   background: none;
   border: 0;
-  border-bottom: 2px solid transparent;
-  font-family: "Average Sans", sans-serif;
   font-size: 20px;
-  color: var(--botones);
+  color: var(--descripciones);
   cursor: pointer;
+  transition: color 0.25s ease;
 }
-
 .tab.active {
-  border-bottom-color: var(--botones);
+  color: var(--botones);
 }
 
 .tab-count {
@@ -359,9 +377,24 @@ body {
   border-radius: 999px;
   background: var(--bordes);
   color: var(--titulos);
-  font-family: "Inter", sans-serif;
-  font-size: 14px;
-  font-weight: 500;
+  font:
+    500 14px "Inter",
+    sans-serif;
+}
+
+.tabs-indicador {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  background: var(--botones);
+  pointer-events: none;
+}
+.tabs-indicador.listo {
+  transition:
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* ---------- Campos de formulario ---------- */
@@ -371,20 +404,19 @@ body {
   flex-direction: column;
   gap: 6px;
 }
-
 .input-group label {
   color: var(--titulos);
   font-size: 13px;
   font-weight: 500;
 }
-
 .input-hint {
   font-size: 12px;
   color: var(--descripciones);
 }
 
 .input-group input,
-.field-control {
+.field-control,
+.rule-number-input {
   width: 100%;
   min-height: 48px;
   padding: 0 16px;
@@ -392,18 +424,41 @@ body {
   border: 1px solid var(--bordes);
   border-radius: 9px;
   color: var(--titulos);
-  font-family: "Inter", sans-serif;
-  font-size: 14px;
+  font:
+    14px "Inter",
+    sans-serif;
   outline: none;
   transition: border-color 0.2s ease;
 }
-
 .input-group input:focus,
-.field-control:focus {
+.field-control:focus,
+.rule-number-input:focus {
   border-color: var(--botones);
 }
 
-/* ---------- Alertas ---------- */
+.field-textarea {
+  padding: 12px 16px;
+  resize: vertical;
+}
+
+.check-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--titulos);
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.check-line input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  accent-color: var(--botones);
+}
+
+/* ---------- Alertas y banners ---------- */
 .alert-error,
 .alert-success {
   width: 100%;
@@ -414,7 +469,6 @@ body {
   font-size: 14px;
   line-height: 1.4;
 }
-
 .alert-error {
   background: var(--error-fondo);
   border-color: var(--error-borde);
@@ -422,6 +476,38 @@ body {
 .alert-success {
   background: var(--exito-fondo);
   border-color: var(--exito-borde);
+}
+
+.info-banner,
+.spoiler-banner,
+.historial-locked-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--descripciones);
+  line-height: 1.45;
+}
+.info-banner i,
+.spoiler-lock-icon,
+.historial-lock-icon {
+  flex-shrink: 0;
+  font-size: 22px;
+}
+
+.info-banner {
+  padding: 16px 20px;
+  background: var(--caja-de-texto);
+  border: 1px solid var(--bordes);
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.info-banner-danger {
+  background: var(--error-fondo);
+  border-color: var(--error-borde);
+}
+.info-banner-danger i {
+  color: var(--peligro);
 }
 
 /* ---------- Modal (se abre agregando .is-open al fondo) ---------- */
@@ -436,7 +522,6 @@ body {
   background: rgba(53, 37, 31, 0.45);
   z-index: 1000;
 }
-
 .modal-backdrop.is-open {
   display: flex;
 }
@@ -446,12 +531,11 @@ body {
   max-width: 750px;
   max-height: 90vh;
   overflow-y: auto;
+  padding: 24px 28px;
   background: var(--blanco);
   border: 1px solid var(--bordes);
   border-radius: 12px;
-  padding: 24px 28px;
 }
-
 .modal-card-sm {
   max-width: 520px;
 }
@@ -462,18 +546,14 @@ body {
   gap: 6px;
   margin-bottom: 20px;
 }
-
 .modal-title {
   color: var(--botones);
-  font-family: "Average Sans", sans-serif;
   font-size: clamp(28px, 3vw, 40px);
   font-weight: 400;
   line-height: 1.25;
 }
-
 .modal-subtitle {
   color: var(--descripciones);
-  font-family: "Average Sans", sans-serif;
   font-size: 18px;
   line-height: 1.4;
 }
@@ -483,69 +563,16 @@ body {
   flex-direction: column;
   gap: 20px;
 }
-
 .modal-actions {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 16px;
   flex-wrap: wrap;
+  gap: 16px;
   margin-top: 8px;
 }
 
-.info-banner {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 20px;
-  background: var(--caja-de-texto);
-  border: 1px solid var(--bordes);
-  border-radius: 9px;
-  color: var(--descripciones);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.45;
-}
-
-.info-banner i {
-  flex-shrink: 0;
-  font-size: 22px;
-}
-
-.info-banner-danger {
-  background: var(--error-fondo);
-  border-color: var(--error-borde);
-}
-
-.info-banner-danger i {
-  color: var(--peligro);
-}
-
-
-@media (max-width: 640px) {
-  .modal-card {
-    padding: 20px 16px;
-  }
-  .modal-actions .btn-cancel,
-  .modal-actions .btn-primary {
-    width: 100%;
-  }
-}
-
-/* En celular las pestañas se desplazan en horizontal en lugar de partirse en dos líneas */
-@media (max-width: 600px) {
-  .tabs {
-    flex-wrap: nowrap;
-    gap: 20px;
-    overflow-x: auto;
-  }
-  .tab {
-    flex-shrink: 0;
-    white-space: nowrap;
-  }
-}
-
-/* ---------- Responsive de la navegación ---------- */
+/* ---------- Responsive ---------- */
 @media (max-width: 700px) {
   .main-header {
     height: 70px;
@@ -566,5 +593,28 @@ body {
   }
   .logo-img {
     height: 70px;
+  }
+}
+
+@media (max-width: 640px) {
+  .modal-card {
+    padding: 20px 16px;
+  }
+  .modal-actions .btn-cancel,
+  .modal-actions .btn-primary {
+    width: 100%;
+  }
+}
+
+/* En celular las pestañas se desplazan en horizontal */
+@media (max-width: 600px) {
+  .tabs {
+    flex-wrap: nowrap;
+    gap: 20px;
+    overflow-x: auto;
+  }
+  .tab {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 }

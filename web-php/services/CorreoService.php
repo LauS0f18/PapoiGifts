@@ -71,6 +71,7 @@ class CorreoService
             'url_ubicacion'   => $fila['url_ubicacion'] ?? null,
             'mensaje'         => $fila['mensaje_personalizado'] ?? null,
             'imagen_url'      => StorageService::urlPublica($fila['imagen_tarjeta'] ?? null),
+            'reprogramado'    => !empty($fila['reprogramado']),
         ];
     }
 
@@ -81,7 +82,7 @@ class CorreoService
             return $env;
         }
         $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-              || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+            || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
         return ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
     }
 }

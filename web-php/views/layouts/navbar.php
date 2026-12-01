@@ -6,8 +6,8 @@ $haySesion     = isset($_SESSION['id_usuario']);
 $nombreUsuario = $_SESSION['nombre'] ?? 'Mi cuenta';
 $paginaActiva  = $paginaActiva ?? '';
 $correoUsuario = $_SESSION['correo'] ?? '';
-if ($haySesion && !in_array('/js/cuenta.js', $scripts ?? [], true)) {
-    $scripts[] = '/js/cuenta.js'; // menú de cuenta: cambiar credenciales / eliminar cuenta
+if ($haySesion && !in_array('/js/comun/cuenta.js', $scripts ?? [], true)) {
+    $scripts[] = '/js/comun/cuenta.js'; // menú de cuenta: cambiar credenciales / eliminar cuenta
 }
 ?>
 <header class="main-header">
