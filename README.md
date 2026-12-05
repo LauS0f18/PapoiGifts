@@ -9,8 +9,8 @@ Aplicación en producción: `https://papoigifts.onrender.com`
 ## Integrantes
  
 * **Laura Sofia Ornelas Valenzuela**: base del proyecto, grupos, historial, sorteo, maquetación e integración
-* **Christian Rafael Landeros Portillo**: diseño de interfaz, autenticación y participantes 
-* **Montserrat Cruz Valadez**: diseño de interfaz, correos, intercambio y almacenamiento de imágenes
+* **Christian Rafael Landeros Portillo**: diseño de interfaz, autenticacion y participantes.
+* **Montserrat Cruz Valadez**: diseño de interfaz, correos, intercambio y almacenamiento de imágenes.
  
 ---
  
@@ -112,8 +112,6 @@ Copia `.env.example` como `.env` en la raíz de `web-php/` (o la ubicación que 
 | `BREVO_API_KEY` | Clave de la API de Brevo. |
 | `MAIL_FROM` | Remitente verificado en Brevo. |
 | `MAIL_FROM_NAME` | Nombre que aparece como remitente. |
- 
-> No subas `.env` al repositorio ni compartas estas claves.
  
 ---
  
