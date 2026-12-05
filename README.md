@@ -9,8 +9,8 @@ Aplicación en producción: `https://papoigifts.onrender.com`
 ## Integrantes
  
 * **Laura Sofia Ornelas Valenzuela**: base del proyecto, grupos, historial, sorteo, maquetación e integración
-* **Christian Rafael Landeros Portillo**: autenticación y participantes
-* **Montserrat Cruz Valadez**: correos, intercambio y almacenamiento de imágenes
+* **Christian Rafael Landeros Portillo**: diseño de interfaz, autenticación y participantes 
+* **Montserrat Cruz Valadez**: diseño de interfaz, correos, intercambio y almacenamiento de imágenes
  
 ---
  
